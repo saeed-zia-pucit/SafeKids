@@ -1,0 +1,121 @@
+rules_version = '2';
+// No Firebase Authentication — access is gated by knowing ids (treat parentId / childId as shared secrets).
+// Session is enforced only on the device (local storage). Harden for production (e.g. App Check + backend).
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    match /children/{childId} {
+      allow read: if resource.data.active == true;
+      allow create, update, delete: if true;
+    }
+
+    match /parents/{parentId}/sos_events/{eventId} {
+      allow create: if request.resource.data.type == 'sos'
+        && request.resource.data.status == 'open'
+        && request.resource.data.childId is string
+        && request.resource.data.parentId == parentId
+        && exists(/databases/$(database)/documents/children/$(request.resource.data.childId))
+        && get(/databases/$(database)/documents/children/$(request.resource.data.childId)).data.parentId
+          == parentId
+        && get(/databases/$(database)/documents/children/$(request.resource.data.childId)).data.active == true;
+
+      allow read: if true;
+      allow update, delete: if true;
+    }
+
+    match /parents/{parentId}/location_events/{eventId} {
+      allow create: if request.resource.data.type == 'location_share'
+        && request.resource.data.status == 'open'
+        && request.resource.data.childId is string
+        && request.resource.data.parentId == parentId
+        && request.resource.data.lat is number
+        && request.resource.data.lng is number
+        && exists(/databases/$(database)/documents/children/$(request.resource.data.childId))
+        && get(/databases/$(database)/documents/children/$(request.resource.data.childId)).data.parentId
+          == parentId
+        && get(/databases/$(database)/documents/children/$(request.resource.data.childId)).data.active == true;
+
+      allow read: if true;
+      allow update, delete: if true;
+    }
+
+    match /parents/{parentId}/message_events/{eventId} {
+      allow create: if request.resource.data.type == 'predefined_message'
+        && request.resource.data.status == 'open'
+        && request.resource.data.childId is string
+        && request.resource.data.parentId == parentId
+        && request.resource.data.messageKey is string
+        && request.resource.data.messageKey != ""
+        && exists(/databases/$(database)/documents/children/$(request.resource.data.childId))
+        && get(/databases/$(database)/documents/children/$(request.resource.data.childId)).data.parentId
+          == parentId
+        && get(/databases/$(database)/documents/children/$(request.resource.data.childId)).data.active == true;
+
+      allow read: if true;
+      allow update, delete: if true;
+    }
+
+    match /parents/{parentId}/watch_events/{eventId} {
+      allow create: if request.resource.data.type == 'watch_removed'
+        && request.resource.data.status == 'open'
+        && request.resource.data.childId is string
+        && request.resource.data.parentId == parentId
+        && exists(/databases/$(database)/documents/children/$(request.resource.data.childId))
+        && get(/databases/$(database)/documents/children/$(request.resource.data.childId)).data.parentId
+          == parentId
+        && get(/databases/$(database)/documents/children/$(request.resource.data.childId)).data.active == true;
+
+      allow read: if true;
+      allow update, delete: if true;
+    }
+
+    match /parents/{parentId}/child_device_status/{childId} {
+      allow read: if true;
+      allow create, update: if request.resource.data.childId == childId
+        && request.resource.data.parentId == parentId
+        && request.resource.data.batteryPercent is number
+        && request.resource.data.batteryPercent >= 0
+        && request.resource.data.batteryPercent <= 100
+        && exists(/databases/$(database)/documents/children/$(childId))
+        && get(/databases/$(database)/documents/children/$(childId)).data.parentId == parentId
+        && get(/databases/$(database)/documents/children/$(childId)).data.active == true;
+
+      allow delete: if true;
+    }
+
+    match /parents/{parentId}/geofences/{zoneId} {
+      allow read: if true;
+      allow create, update: if request.resource.data.parentId == parentId
+        && request.resource.data.childId is string
+        && request.resource.data.name is string
+        && request.resource.data.lat is number
+        && request.resource.data.lng is number
+        && request.resource.data.radiusM is number
+        && request.resource.data.radiusM >= 100
+        && request.resource.data.radiusM <= 5000
+        && request.resource.data.active is bool
+        && exists(/databases/$(database)/documents/children/$(request.resource.data.childId))
+        && get(/databases/$(database)/documents/children/$(request.resource.data.childId)).data.parentId
+          == parentId
+        && get(/databases/$(database)/documents/children/$(request.resource.data.childId)).data.active == true;
+
+      allow delete: if true;
+    }
+
+    match /parents/{parentId}/geofence_events/{eventId} {
+      allow create: if request.resource.data.type == 'geofence_exit'
+        && request.resource.data.status == 'open'
+        && request.resource.data.childId is string
+        && request.resource.data.parentId == parentId
+        && request.resource.data.zoneId is string
+        && exists(/databases/$(database)/documents/children/$(request.resource.data.childId))
+        && get(/databases/$(database)/documents/children/$(request.resource.data.childId)).data.parentId
+          == parentId
+        && get(/databases/$(database)/documents/children/$(request.resource.data.childId)).data.active == true;
+
+      allow read: if true;
+      allow update, delete: if true;
+    }
+  }
+}

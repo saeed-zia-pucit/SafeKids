@@ -1,0 +1,68 @@
+{
+  "project_info": {
+    "project_number": "925898743571",
+    "firebase_url": "https://guardianapp-6c136-default-rtdb.firebaseio.com",
+    "project_id": "guardianapp-6c136",
+    "storage_bucket": "guardianapp-6c136.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:925898743571:android:05e22bf95df16e1a1c84e6",
+        "android_client_info": {
+          "package_name": "com.example.guardian_app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCQp7UIcFua9tj1BBHpLlKqNk3ViNLVT2Y"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:925898743571:android:7ee9cbc8f5769c2d1c84e6",
+        "android_client_info": {
+          "package_name": "com.example.guardian_watch"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCQp7UIcFua9tj1BBHpLlKqNk3ViNLVT2Y"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:925898743571:android:cb06a57e8670f4971c84e6",
+        "android_client_info": {
+          "package_name": "com.safekids.watch"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCQp7UIcFua9tj1BBHpLlKqNk3ViNLVT2Y"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

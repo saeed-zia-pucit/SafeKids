@@ -1,0 +1,198 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">SafeKids</string>
+
+    <string name="pairing_title">Enter your code</string>
+    <string name="pairing_subtitle">Ask your parent for your SafeKids ID, then enter it here.</string>
+    <string name="pairing_field_label">Child ID</string>
+    <string name="pairing_continue">Continue</string>
+    <string name="pairing_loading">Checking…</string>
+    <string name="pairing_error_empty">Enter a code.</string>
+    <string name="pairing_error_invalid">That code was not found. Check with your parent and try again.</string>
+    <string name="pairing_error_inactive">This profile is disabled. Ask your parent.</string>
+    <string name="pairing_error_missing_parent">Could not load profile. Try again later.</string>
+    <string name="pairing_error_unknown">Something went wrong. Try again.</string>
+
+    <string name="error_dialog_title_pairing">Can’t continue</string>
+    <string name="error_dialog_title_sos">SOS not sent</string>
+    <string name="error_dialog_ok">OK</string>
+    <string name="error_network">No connection or the service is busy. Check the internet and try again.</string>
+    <string name="error_permission">Access was denied. Check Firestore rules and your project setup.</string>
+
+    <string name="home_title">You are connected</string>
+    <string name="home_child_id_label">ID: %1$s</string>
+
+    <string name="tile_sos">SOS</string>
+    <string name="tile_share_location">Share location</string>
+    <string name="tile_logout">Log out</string>
+    <string name="tile_sos_parent">SOS alerts</string>
+    <string name="tile_location_parent">Location updates</string>
+    <string name="tile_messages_parent">Messages</string>
+    <string name="tile_geofence_parent">Safe zones</string>
+    <string name="tile_messages_child">Quick messages</string>
+    <string name="tile_watch_removed_child">Watch off</string>
+    <string name="tile_watch_parent">Watch alerts</string>
+    <string name="error_dialog_title_watch_removed">Watch alert</string>
+    <string name="watch_removed_sending">Sending…</string>
+    <string name="watch_removed_sent_ack">Alert sent.</string>
+    <string name="watch_removed_error_unknown">Could not send alert. Try again.</string>
+
+    <!-- Predefined child messages (keys: pickup, hungry, …) -->
+    <string name="predef_msg_pickup">Pick me up</string>
+    <string name="predef_msg_hungry">I\'m hungry</string>
+    <string name="predef_msg_home_soon">I\'ll be home soon</string>
+    <string name="predef_msg_call_me">Call me</string>
+    <string name="predef_msg_need_help">I need help</string>
+    <string name="child_messages_title">Send a message</string>
+    <string name="child_messages_subtitle">Tap a message. Your parent will see it in their app.</string>
+    <string name="predef_msg_sent_ack">Message sent.</string>
+    <string name="predef_msg_error_title">Message not sent</string>
+    <string name="predef_msg_error_unknown">Could not send the message. Try again.</string>
+
+    <string name="parent_message_list_title">Messages</string>
+    <string name="parent_no_messages">No messages yet.</string>
+
+    <string name="notification_message_title">New message</string>
+    <string name="notification_message_body">Message from %1$s</string>
+
+    <string name="error_dialog_title_location_share">Location update</string>
+    <string name="location_share_sending">Sending…</string>
+    <string name="location_share_sent_ack">Location sent.</string>
+    <string name="location_share_error_no_fix">Could not get your location. Turn on GPS and try again.</string>
+    <string name="location_share_error_unknown">Could not send location. Try again.</string>
+
+    <string name="sos_button">SOS</string>
+    <string name="sos_sending">Sending…</string>
+    <string name="sos_sent_ack">SOS sent to your parent.</string>
+    <string name="sos_failed">Could not send SOS. Try again.</string>
+    <string name="sos_error_unknown">Could not send SOS. Try again.</string>
+
+    <string name="action_logout">Log out</string>
+
+    <!-- Role select -->
+    <string name="role_select_title">SafeKids</string>
+    <string name="role_select_subtitle">Choose who you are</string>
+    <string name="role_child">Child</string>
+    <string name="role_parent">Parent</string>
+
+    <!-- Parent login -->
+    <string name="parent_login_title">Parent login</string>
+    <string name="parent_login_subtitle">Enter your family ID to view SOS alerts.</string>
+    <string name="parent_id_label">Parent ID</string>
+    <string name="parent_login_continue">Continue</string>
+    <string name="parent_login_loading">Checking…</string>
+    <string name="error_dialog_title_parent">Can’t continue</string>
+    <string name="parent_error_empty">Enter a parent ID.</string>
+    <string name="parent_error_invalid">No active children found for this ID.</string>
+    <string name="parent_error_unknown">Something went wrong. Try again.</string>
+
+    <!-- Parent home -->
+    <string name="parent_home_title">Parent</string>
+    <string name="parent_home_parent_id">Family ID: %1$s</string>
+    <string name="parent_recent_sos_title">Recent SOS</string>
+    <string name="parent_sos_alerts_open">SOS Active</string>
+    <string name="parent_sos_alerts_none">No SOS</string>
+    <string name="parent_loading">Loading…</string>
+    <string name="parent_no_events">No SOS events yet.</string>
+    <string name="parent_add_child">Add Child</string>
+    <string name="parent_sos_list_title">SOS alerts</string>
+    <string name="parent_location_list_title">Location updates</string>
+    <string name="parent_list_child">Child: %1$s</string>
+    <string name="parent_list_unread">Unread</string>
+    <string name="parent_list_event_delete_cd">Delete this entry</string>
+    <string name="parent_list_event_delete_confirm_title">Delete this entry?</string>
+    <string name="parent_list_event_delete_confirm_body">It will be removed from your list permanently.</string>
+    <string name="parent_list_event_delete_confirm_yes">Delete</string>
+    <string name="parent_no_location_events">No location updates yet.</string>
+    <string name="parent_location_detail_title">Location details</string>
+    <string name="parent_location_no_data">No location data.</string>
+    <string name="parent_location_not_found">Update not found.</string>
+    <string name="parent_location_error_unknown">Could not load location details.</string>
+
+    <string name="parent_watch_list_title">Watch alerts</string>
+    <string name="parent_no_watch_events">No watch alerts yet.</string>
+    <string name="parent_watch_event_label">Watch may have been removed</string>
+    <string name="parent_device_status_title">Child device status</string>
+    <string name="parent_device_status_subtitle">Battery updates when the child opens the app</string>
+    <string name="parent_device_status_empty">No battery info yet. Open the child app on the device to sync.</string>
+    <string name="parent_device_status_detail_title">Battery levels</string>
+    <string name="parent_device_status_line">%1$s — %2$d%%</string>
+    <string name="parent_device_status_line_unknown">%1$s — unknown</string>
+
+    <string name="parent_geofence_title">Safe zones</string>
+    <string name="parent_geofence_tab_zones">Zones</string>
+    <string name="parent_geofence_tab_alerts">Alerts</string>
+    <string name="parent_geofence_add_zone">Add zone</string>
+    <string name="parent_geofence_zone_name">Name</string>
+    <string name="parent_geofence_child">Child</string>
+    <string name="parent_geofence_lat">Latitude</string>
+    <string name="parent_geofence_lng">Longitude</string>
+    <string name="parent_geofence_radius_hint">Radius (meters)</string>
+    <string name="parent_geofence_radius_help">Use at least 100 m. Larger is more reliable.</string>
+    <string name="parent_geofence_no_children">Add a child first.</string>
+    <string name="parent_geofence_no_zones">No zones yet. Tap + to add one.</string>
+    <string name="parent_geofence_no_events">No zone exit alerts yet.</string>
+    <string name="parent_geofence_zone_line_child">Child: %1$s</string>
+    <string name="parent_geofence_zone_line_geo">%1$.5f, %2$.5f · %3$.0f m</string>
+    <string name="parent_geofence_event_title">%1$s left “%2$s”</string>
+    <string name="parent_geofence_add_error_title">Could not add zone</string>
+    <string name="parent_geofence_add_error_body">Check your connection and try again.</string>
+    <string name="parent_geofence_pick_on_map">Pick on map</string>
+    <string name="parent_geofence_map_title">Choose location</string>
+    <string name="parent_geofence_map_help">Pan the map and tap or drag the pin to set the zone center.</string>
+    <string name="parent_geofence_map_pin_title">Zone center</string>
+    <string name="parent_geofence_map_use_location">Use this location</string>
+    <string name="parent_geofence_map_coords">%1$.6f, %2$.6f</string>
+
+    <string name="notification_channel_parent_name">Family alerts</string>
+    <string name="notification_sos_title">New SOS</string>
+    <string name="notification_sos_body">SOS from child %1$s</string>
+    <string name="notification_location_title">New location</string>
+    <string name="notification_location_body">Location from child %1$s</string>
+    <string name="notification_watch_title">Watch alert</string>
+    <string name="notification_watch_body">Possible watch removal from child %1$s</string>
+    <string name="notification_geofence_title">Zone exit</string>
+    <string name="notification_geofence_body">%1$s left %2$s</string>
+
+    <!-- Add child -->
+    <string name="parent_add_child_title">Add a child</string>
+    <string name="parent_add_child_subtitle">Enter the child code your child will use.</string>
+    <string name="child_id_label">Child ID</string>
+    <string name="parent_child_dialog_title">Can’t add child</string>
+    <string name="parent_child_adding">Adding…</string>
+    <string name="parent_child_add">Add</string>
+    <string name="parent_child_error_empty">Enter a child code.</string>
+    <string name="parent_child_error_unknown">Something went wrong. Try again.</string>
+
+    <!-- SOS detail -->
+    <string name="parent_sos_detail_title">SOS details</string>
+    <string name="parent_sos_child_id">Child ID: %1$s</string>
+    <string name="parent_sos_status">Status: %1$s</string>
+    <string name="parent_sos_device_time">Device time: %1$s</string>
+    <string name="parent_sos_server_time">Server time: %1$s</string>
+    <string name="parent_sos_location">Location: %1$.6f, %2$.6f</string>
+    <string name="parent_sos_location_unknown">No location captured.</string>
+    <string name="parent_sos_not_found">SOS not found.</string>
+    <string name="parent_sos_no_data">No SOS data.</string>
+    <string name="parent_sos_error_unknown">Could not load SOS details.</string>
+
+    <!-- Common -->
+    <string name="action_back">Back</string>
+    <string name="cd_navigate_back">Go back</string>
+    <string name="action_open_in_maps">Open in Maps</string>
+
+    <!-- Children management -->
+    <string name="parent_children_title">Your children</string>
+    <string name="parent_children_subtitle">Children linked to your family ID appear here.</string>
+    <string name="parent_no_children_yet">No children added yet. Tap the button below to add one.</string>
+    <string name="parent_add_new_child_fab">Add new child</string>
+    <string name="parent_child_status_active">Active</string>
+    <string name="parent_child_status_inactive">Inactive</string>
+    <string name="parent_child_delete_cd">Remove child</string>
+    <string name="parent_child_delete_confirm_title">Remove this child?</string>
+    <string name="parent_child_delete_confirm_body">Remove %1$s? They will not be able to sign in until you add them again.</string>
+    <string name="parent_child_delete_confirm_yes">Remove</string>
+    <string name="parent_child_delete_confirm_no">Cancel</string>
+    <string name="parent_child_delete_error_title">Could not remove</string>
+    <string name="parent_child_delete_error_body">Something went wrong. Try again.</string>
+</resources>
