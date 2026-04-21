@@ -1,10 +1,12 @@
 package com.safekids.watch.ui.home
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.AlertDialog
@@ -16,6 +18,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.safekids.watch.R
@@ -63,41 +66,53 @@ fun ChildPredefinedMessagesScreen(
             )
         },
     ) { innerPadding ->
-        LazyColumn(
+        BoxWithConstraints(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding),
-            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            item {
-                Text(
-                    text = stringResource(R.string.child_messages_subtitle),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(bottom = 4.dp),
-                )
-            }
-            items(PredefinedChildMessage.entries.toList(), key = { it.key }) { msg ->
-                val sending = messageState is HomeViewModel.MessageUiState.Sending
-                Button(
-                    onClick = { onSend(msg.key) },
-                    enabled = !sending,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .then(WatchLikeMinTouch),
-                ) {
-                    Text(stringResource(msg.labelRes))
-                }
-            }
-            if (messageState is HomeViewModel.MessageUiState.Sent) {
+            val compactWatch = maxWidth < 220.dp
+            LazyColumn(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .widthIn(max = if (compactWatch) 172.dp else 204.dp)
+                    .align(Alignment.TopCenter),
+                contentPadding = PaddingValues(horizontal = 6.dp, vertical = 8.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
                 item {
                     Text(
-                        text = stringResource(R.string.predef_msg_sent_ack),
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.padding(top = 8.dp),
+                        text = stringResource(R.string.child_messages_subtitle),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(bottom = 2.dp),
                     )
+                }
+                items(PredefinedChildMessage.entries.toList(), key = { it.key }) { msg ->
+                    val sending = messageState is HomeViewModel.MessageUiState.Sending
+                    Button(
+                        onClick = { onSend(msg.key) },
+                        enabled = !sending,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .then(WatchLikeMinTouch),
+                    ) {
+                        Text(
+                            text = stringResource(msg.labelRes),
+                            style = MaterialTheme.typography.labelSmall,
+                            maxLines = 1,
+                        )
+                    }
+                }
+                if (messageState is HomeViewModel.MessageUiState.Sent) {
+                    item {
+                        Text(
+                            text = stringResource(R.string.predef_msg_sent_ack),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.padding(top = 4.dp),
+                        )
+                    }
                 }
             }
         }

@@ -3,6 +3,7 @@ package com.safekids.watch.ui.home
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
@@ -11,6 +12,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
@@ -44,6 +46,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.safekids.watch.R
 import com.safekids.watch.data.model.ChildSession
@@ -214,95 +217,106 @@ fun HomeScreen(
         ),
     )
 
-    Column(
+    BoxWithConstraints(
         modifier = modifier
             .fillMaxSize()
-            .padding(horizontal = 16.dp, vertical = 12.dp),
+            .padding(horizontal = 16.dp, vertical = 6.dp),
     ) {
-        Text(
-            text = stringResource(R.string.home_title),
-            style = MaterialTheme.typography.titleMedium,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.fillMaxWidth(),
-        )
-        Text(
-            text = stringResource(R.string.home_child_id_label, session.childId),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.fillMaxWidth(),
-        )
-        Spacer(modifier = Modifier.height(16.dp))
-
-        LazyVerticalGrid(
-            columns = GridCells.Fixed(2),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-            contentPadding = PaddingValues(bottom = 16.dp),
-            modifier = Modifier.fillMaxSize(),
+        val compactWatch = maxWidth < 220.dp
+        val columns = if (compactWatch) 1 else 2
+        val tileHeight: Dp = if (compactWatch) 50.dp else 58.dp
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .widthIn(max = if (compactWatch) 172.dp else 204.dp)
+                .align(Alignment.TopCenter),
         ) {
-            items(tiles, key = { it.labelRes }) { tile ->
-                val enabled = when (tile.action) {
-                    HomeTileAction.Sos -> sosState !is HomeViewModel.SosUiState.Sending
-                    HomeTileAction.LocationShare ->
-                        locationShareState !is HomeViewModel.LocationShareUiState.Sending
-                    HomeTileAction.Messages -> true
-                    HomeTileAction.WatchRemoved ->
-                        watchRemovedState !is HomeViewModel.WatchRemovedUiState.Sending
-                    HomeTileAction.Logout -> true
+            Text(
+                text = stringResource(R.string.home_title),
+                style = MaterialTheme.typography.labelLarge,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.fillMaxWidth(),
+            )
+            Text(
+                text = stringResource(R.string.home_child_id_label, session.childId),
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.fillMaxWidth(),
+            )
+            Spacer(modifier = Modifier.height(6.dp))
+
+            LazyVerticalGrid(
+                columns = GridCells.Fixed(columns),
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp),
+                contentPadding = PaddingValues(bottom = 8.dp),
+                modifier = Modifier.fillMaxSize(),
+            ) {
+                items(tiles, key = { it.labelRes }) { tile ->
+                    val enabled = when (tile.action) {
+                        HomeTileAction.Sos -> sosState !is HomeViewModel.SosUiState.Sending
+                        HomeTileAction.LocationShare ->
+                            locationShareState !is HomeViewModel.LocationShareUiState.Sending
+                        HomeTileAction.Messages -> true
+                        HomeTileAction.WatchRemoved ->
+                            watchRemovedState !is HomeViewModel.WatchRemovedUiState.Sending
+                        HomeTileAction.Logout -> true
+                    }
+                    HomeAppIconTile(
+                        label = stringResource(tile.labelRes),
+                        icon = tile.icon,
+                        containerColor = tile.containerColor,
+                        contentColor = tile.contentColor,
+                        enabled = enabled,
+                        testTag = tile.testTag,
+                        tileHeight = tileHeight,
+                        subtitle = when (tile.action) {
+                            HomeTileAction.Sos -> when (sosState) {
+                                is HomeViewModel.SosUiState.Sending -> stringResource(R.string.sos_sending)
+                                is HomeViewModel.SosUiState.Sent -> stringResource(R.string.sos_sent_ack)
+                                else -> null
+                            }
+                            HomeTileAction.LocationShare -> when (locationShareState) {
+                                is HomeViewModel.LocationShareUiState.Sending ->
+                                    stringResource(R.string.location_share_sending)
+                                is HomeViewModel.LocationShareUiState.Sent ->
+                                    stringResource(R.string.location_share_sent_ack)
+                                else -> null
+                            }
+                            HomeTileAction.Messages -> null
+                            HomeTileAction.WatchRemoved -> when (watchRemovedState) {
+                                is HomeViewModel.WatchRemovedUiState.Sending ->
+                                    stringResource(R.string.watch_removed_sending)
+                                is HomeViewModel.WatchRemovedUiState.Sent ->
+                                    stringResource(R.string.watch_removed_sent_ack)
+                                else -> null
+                            }
+                            HomeTileAction.Logout -> null
+                        },
+                        onClick = {
+                            when (tile.action) {
+                                HomeTileAction.Sos -> {
+                                    if (context.hasLocationPermission()) {
+                                        onSosClick()
+                                    } else {
+                                        onRequestLocationPermission(onSosClick)
+                                    }
+                                }
+                                HomeTileAction.LocationShare -> {
+                                    if (context.hasLocationPermission()) {
+                                        onLocationShareClick()
+                                    } else {
+                                        onRequestLocationPermission(onLocationShareClick)
+                                    }
+                                }
+                                HomeTileAction.Messages -> onMessagesClick()
+                                HomeTileAction.WatchRemoved -> onWatchRemovedClick()
+                                HomeTileAction.Logout -> onLogout()
+                            }
+                        },
+                    )
                 }
-                HomeAppIconTile(
-                    label = stringResource(tile.labelRes),
-                    icon = tile.icon,
-                    containerColor = tile.containerColor,
-                    contentColor = tile.contentColor,
-                    enabled = enabled,
-                    testTag = tile.testTag,
-                    subtitle = when (tile.action) {
-                        HomeTileAction.Sos -> when (sosState) {
-                            is HomeViewModel.SosUiState.Sending -> stringResource(R.string.sos_sending)
-                            is HomeViewModel.SosUiState.Sent -> stringResource(R.string.sos_sent_ack)
-                            else -> null
-                        }
-                        HomeTileAction.LocationShare -> when (locationShareState) {
-                            is HomeViewModel.LocationShareUiState.Sending ->
-                                stringResource(R.string.location_share_sending)
-                            is HomeViewModel.LocationShareUiState.Sent ->
-                                stringResource(R.string.location_share_sent_ack)
-                            else -> null
-                        }
-                        HomeTileAction.Messages -> null
-                        HomeTileAction.WatchRemoved -> when (watchRemovedState) {
-                            is HomeViewModel.WatchRemovedUiState.Sending ->
-                                stringResource(R.string.watch_removed_sending)
-                            is HomeViewModel.WatchRemovedUiState.Sent ->
-                                stringResource(R.string.watch_removed_sent_ack)
-                            else -> null
-                        }
-                        HomeTileAction.Logout -> null
-                    },
-                    onClick = {
-                        when (tile.action) {
-                            HomeTileAction.Sos -> {
-                                if (context.hasLocationPermission()) {
-                                    onSosClick()
-                                } else {
-                                    onRequestLocationPermission(onSosClick)
-                                }
-                            }
-                            HomeTileAction.LocationShare -> {
-                                if (context.hasLocationPermission()) {
-                                    onLocationShareClick()
-                                } else {
-                                    onRequestLocationPermission(onLocationShareClick)
-                                }
-                            }
-                            HomeTileAction.Messages -> onMessagesClick()
-                            HomeTileAction.WatchRemoved -> onWatchRemovedClick()
-                            HomeTileAction.Logout -> onLogout()
-                        }
-                    },
-                )
             }
         }
     }
@@ -316,6 +330,7 @@ private fun HomeAppIconTile(
     contentColor: Color,
     enabled: Boolean,
     testTag: String,
+    tileHeight: Dp,
     subtitle: String?,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
@@ -327,7 +342,7 @@ private fun HomeAppIconTile(
         Card(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(80.dp)
+                .height(tileHeight)
                 .clip(RoundedCornerShape(16.dp))
                 .then(WatchLikeMinTouch)
                 .testTag(testTag)
@@ -346,16 +361,16 @@ private fun HomeAppIconTile(
                 Icon(
                     imageVector = icon,
                     contentDescription = label,
-                    modifier = Modifier.size(32.dp),
+                    modifier = Modifier.size(16.dp),
                 )
             }
         }
-        Spacer(modifier = Modifier.height(6.dp))
+        Spacer(modifier = Modifier.height(4.dp))
         Text(
             text = label,
-            style = MaterialTheme.typography.labelMedium,
+            style = MaterialTheme.typography.labelSmall,
             textAlign = TextAlign.Center,
-            maxLines = 2,
+            maxLines = 1,
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.fillMaxWidth(),
         )
@@ -365,7 +380,7 @@ private fun HomeAppIconTile(
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.primary,
                 textAlign = TextAlign.Center,
-                maxLines = 2,
+                maxLines = 1,
                 modifier = Modifier.fillMaxWidth(),
             )
         }

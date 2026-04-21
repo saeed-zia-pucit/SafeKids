@@ -1,10 +1,12 @@
 package com.safekids.watch.ui.pairing
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.AlertDialog
@@ -20,6 +22,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.unit.dp
 import com.safekids.watch.R
 import com.safekids.watch.ui.theme.WatchLikeMinTouch
@@ -59,49 +62,58 @@ fun PairingScreen(
         )
     }
 
-    Column(
+    BoxWithConstraints(
         modifier = modifier
             .fillMaxSize()
-            .padding(horizontal = 20.dp, vertical = 16.dp)
+            .padding(horizontal = 16.dp, vertical = 8.dp)
             .testTag("pairing_screen"),
-        verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
-        horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Text(
-            text = stringResource(R.string.pairing_title),
-            style = MaterialTheme.typography.headlineSmall,
-            textAlign = TextAlign.Center,
-        )
-        Text(
-            text = stringResource(R.string.pairing_subtitle),
-            style = MaterialTheme.typography.bodyMedium,
-            textAlign = TextAlign.Center,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        OutlinedTextField(
-            value = childIdInput,
-            onValueChange = onChildIdChange,
+        val compactWatch = maxWidth < 220.dp
+        Column(
             modifier = Modifier
-                .fillMaxWidth()
-                .testTag("pairing_child_id_input"),
-            singleLine = true,
-            enabled = !isLoading,
-            label = { Text(stringResource(R.string.pairing_field_label)) },
-            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
-            keyboardActions = KeyboardActions(onDone = { onContinue() }),
-        )
-        Button(
-            onClick = onContinue,
-            enabled = !isLoading,
-            modifier = Modifier
-                .fillMaxWidth()
-                .then(WatchLikeMinTouch)
-                .testTag("pairing_continue_button"),
+                .fillMaxSize()
+                .widthIn(max = if (compactWatch) 172.dp else 204.dp)
+                .align(Alignment.Center),
+            verticalArrangement = Arrangement.spacedBy(if (compactWatch) 8.dp else 12.dp, Alignment.CenterVertically),
+            horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Text(
-                if (isLoading) stringResource(R.string.pairing_loading)
-                else stringResource(R.string.pairing_continue),
+                text = stringResource(R.string.pairing_title),
+                style = MaterialTheme.typography.titleMedium.copy(fontSize = if (compactWatch) 16.sp else 18.sp),
+                textAlign = TextAlign.Center,
             )
+            Text(
+                text = stringResource(R.string.pairing_subtitle),
+                style = MaterialTheme.typography.labelSmall,
+                textAlign = TextAlign.Center,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            OutlinedTextField(
+                value = childIdInput,
+                onValueChange = onChildIdChange,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .testTag("pairing_child_id_input"),
+                singleLine = true,
+                enabled = !isLoading,
+                label = { Text(stringResource(R.string.pairing_field_label)) },
+                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+                keyboardActions = KeyboardActions(onDone = { onContinue() }),
+            )
+            Button(
+                onClick = onContinue,
+                enabled = !isLoading,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .then(WatchLikeMinTouch)
+                    .testTag("pairing_continue_button"),
+            ) {
+                Text(
+                    if (isLoading) stringResource(R.string.pairing_loading)
+                    else stringResource(R.string.pairing_continue),
+                    style = MaterialTheme.typography.labelSmall,
+                )
+            }
         }
     }
 }

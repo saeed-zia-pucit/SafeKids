@@ -28,19 +28,18 @@ class ChildShareLocationFlowTest {
     )
 
     @Test
-    fun selectChildEnterChild2AndTapShareLocation() {
+    fun enterChild2AndTapShareLocation() {
         runBlocking {
             AppGraph.sessionStore.clearSession()
-            AppGraph.parentSessionStore.clearSession()
         }
 
-        composeRule.waitUntil(15_000) {
-            nodeExists("role_select_child_button")
-        }
-        composeRule.onNodeWithTag("role_select_child_button").performClick()
-
-        composeRule.waitUntil(10_000) {
-            nodeExists("pairing_child_id_input")
+        if (!waitForNode("pairing_child_id_input", 15_000)) {
+            if (nodeExists("home_tile_logout")) {
+                composeRule.onNodeWithTag("home_tile_logout").performClick()
+            }
+            composeRule.waitUntil(15_000) {
+                nodeExists("pairing_child_id_input")
+            }
         }
         composeRule.onNodeWithTag("pairing_child_id_input").performTextClearance()
         composeRule.onNodeWithTag("pairing_child_id_input").performTextInput("child2")
