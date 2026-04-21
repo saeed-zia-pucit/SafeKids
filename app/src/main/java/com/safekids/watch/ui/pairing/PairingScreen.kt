@@ -16,6 +16,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
@@ -61,7 +62,8 @@ fun PairingScreen(
     Column(
         modifier = modifier
             .fillMaxSize()
-            .padding(horizontal = 20.dp, vertical = 16.dp),
+            .padding(horizontal = 20.dp, vertical = 16.dp)
+            .testTag("pairing_screen"),
         verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
@@ -79,7 +81,9 @@ fun PairingScreen(
         OutlinedTextField(
             value = childIdInput,
             onValueChange = onChildIdChange,
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier
+                .fillMaxWidth()
+                .testTag("pairing_child_id_input"),
             singleLine = true,
             enabled = !isLoading,
             label = { Text(stringResource(R.string.pairing_field_label)) },
@@ -91,7 +95,8 @@ fun PairingScreen(
             enabled = !isLoading,
             modifier = Modifier
                 .fillMaxWidth()
-                .then(WatchLikeMinTouch),
+                .then(WatchLikeMinTouch)
+                .testTag("pairing_continue_button"),
         ) {
             Text(
                 if (isLoading) stringResource(R.string.pairing_loading)

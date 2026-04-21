@@ -12,6 +12,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.testTag
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.safekids.watch.R
@@ -26,7 +28,8 @@ fun RoleSelectScreen(
     Column(
         modifier = modifier
             .fillMaxSize()
-            .padding(horizontal = 20.dp, vertical = 16.dp),
+            .padding(horizontal = 20.dp, vertical = 16.dp)
+            .semantics { testTag = "role_select_screen" },
         verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
@@ -45,14 +48,20 @@ fun RoleSelectScreen(
 
         Button(
             onClick = onChooseChild,
-            modifier = Modifier.fillMaxWidth().then(WatchLikeMinTouch),
+            modifier = Modifier
+                .fillMaxWidth()
+                .then(WatchLikeMinTouch)
+                .semantics { testTag = "role_select_child_button" },
         ) {
             Text(stringResource(R.string.role_child))
         }
 
         Button(
             onClick = onChooseParent,
-            modifier = Modifier.fillMaxWidth().then(WatchLikeMinTouch),
+            modifier = Modifier
+                .fillMaxWidth()
+                .then(WatchLikeMinTouch)
+                .semantics { testTag = "role_select_parent_button" },
         ) {
             Text(stringResource(R.string.role_parent))
         }

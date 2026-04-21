@@ -40,6 +40,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -56,6 +57,7 @@ private data class HomeTile(
     val containerColor: Color,
     val contentColor: Color,
     val action: HomeTileAction,
+    val testTag: String,
 )
 
 private enum class HomeTileAction {
@@ -176,6 +178,7 @@ fun HomeScreen(
             containerColor = scheme.errorContainer,
             contentColor = scheme.onErrorContainer,
             action = HomeTileAction.Sos,
+            testTag = "home_tile_sos",
         ),
         HomeTile(
             labelRes = R.string.tile_share_location,
@@ -183,6 +186,7 @@ fun HomeScreen(
             containerColor = scheme.primaryContainer,
             contentColor = scheme.onPrimaryContainer,
             action = HomeTileAction.LocationShare,
+            testTag = "home_tile_share_location",
         ),
         HomeTile(
             labelRes = R.string.tile_messages_child,
@@ -190,6 +194,7 @@ fun HomeScreen(
             containerColor = scheme.secondaryContainer,
             contentColor = scheme.onSecondaryContainer,
             action = HomeTileAction.Messages,
+            testTag = "home_tile_messages",
         ),
         HomeTile(
             labelRes = R.string.tile_watch_removed_child,
@@ -197,6 +202,7 @@ fun HomeScreen(
             containerColor = scheme.tertiaryContainer,
             contentColor = scheme.onTertiaryContainer,
             action = HomeTileAction.WatchRemoved,
+            testTag = "home_tile_watch_removed",
         ),
         HomeTile(
             labelRes = R.string.tile_logout,
@@ -204,6 +210,7 @@ fun HomeScreen(
             containerColor = scheme.surfaceVariant,
             contentColor = scheme.onSurfaceVariant,
             action = HomeTileAction.Logout,
+            testTag = "home_tile_logout",
         ),
     )
 
@@ -250,6 +257,7 @@ fun HomeScreen(
                     containerColor = tile.containerColor,
                     contentColor = tile.contentColor,
                     enabled = enabled,
+                    testTag = tile.testTag,
                     subtitle = when (tile.action) {
                         HomeTileAction.Sos -> when (sosState) {
                             is HomeViewModel.SosUiState.Sending -> stringResource(R.string.sos_sending)
@@ -307,6 +315,7 @@ private fun HomeAppIconTile(
     containerColor: Color,
     contentColor: Color,
     enabled: Boolean,
+    testTag: String,
     subtitle: String?,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
@@ -321,6 +330,7 @@ private fun HomeAppIconTile(
                 .height(80.dp)
                 .clip(RoundedCornerShape(16.dp))
                 .then(WatchLikeMinTouch)
+                .testTag(testTag)
                 .clickable(enabled = enabled, onClick = onClick),
             colors = CardDefaults.cardColors(
                 containerColor = if (enabled) containerColor else containerColor.copy(alpha = 0.5f),
