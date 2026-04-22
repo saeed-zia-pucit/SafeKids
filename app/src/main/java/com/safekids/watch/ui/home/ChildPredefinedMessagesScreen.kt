@@ -25,6 +25,8 @@ import com.safekids.watch.R
 import com.safekids.watch.data.model.PredefinedChildMessage
 import com.safekids.watch.ui.components.SafeKidsTopBar
 import com.safekids.watch.ui.theme.WatchLikeMinTouch
+import com.safekids.watch.ui.theme.isCompactWatch
+import com.safekids.watch.ui.theme.watchContentMaxWidth
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -71,11 +73,11 @@ fun ChildPredefinedMessagesScreen(
                 .fillMaxSize()
                 .padding(innerPadding),
         ) {
-            val compactWatch = maxWidth < 220.dp
+            val compactWatch = isCompactWatch(maxWidth)
             LazyColumn(
                 modifier = Modifier
                     .fillMaxSize()
-                    .widthIn(max = if (compactWatch) 172.dp else 204.dp)
+                    .widthIn(max = watchContentMaxWidth(maxWidth))
                     .align(Alignment.TopCenter),
                 contentPadding = PaddingValues(horizontal = 6.dp, vertical = 8.dp),
                 verticalArrangement = Arrangement.spacedBy(6.dp),

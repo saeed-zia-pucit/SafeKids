@@ -26,7 +26,7 @@ fun SafeKidsTopBar(
     modifier: Modifier = Modifier,
 ) {
     CenterAlignedTopAppBar(
-        modifier = modifier.padding(top = 4.dp),
+        modifier = modifier.padding(top = 4.dp, start = 10.dp, end = 10.dp),
         expandedHeight = 50.dp,
         colors = TopAppBarDefaults.centerAlignedTopAppBarColors(
             containerColor = MaterialTheme.colorScheme.surface,

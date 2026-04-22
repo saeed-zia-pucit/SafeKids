@@ -1,10 +1,12 @@
 package com.safekids.watch.ui.parent
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.AlertDialog
@@ -22,6 +24,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.safekids.watch.R
 import com.safekids.watch.ui.theme.WatchLikeMinTouch
+import com.safekids.watch.ui.theme.watchContentMaxWidth
 
 @Composable
 fun ParentLoginScreen(
@@ -55,42 +58,49 @@ fun ParentLoginScreen(
         )
     }
 
-    Column(
+    BoxWithConstraints(
         modifier = modifier
             .fillMaxSize()
             .padding(horizontal = 20.dp, vertical = 16.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
-        horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Text(
-            text = stringResource(R.string.parent_login_title),
-            style = MaterialTheme.typography.headlineSmall,
-            textAlign = TextAlign.Center,
-        )
-        Text(
-            text = stringResource(R.string.parent_login_subtitle),
-            style = MaterialTheme.typography.bodyMedium,
-            textAlign = TextAlign.Center,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        OutlinedTextField(
-            value = parentIdInput,
-            onValueChange = onParentIdChange,
-            modifier = Modifier.fillMaxWidth(),
-            singleLine = true,
-            enabled = !isLoading,
-            label = { Text(stringResource(R.string.parent_id_label)) },
-            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
-            keyboardActions = KeyboardActions(onDone = { onContinue() }),
-        )
-        Button(
-            onClick = onContinue,
-            enabled = !isLoading,
+        Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .then(WatchLikeMinTouch),
+                .widthIn(max = watchContentMaxWidth(maxWidth))
+                .align(Alignment.Center),
+            verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
+            horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            Text(if (isLoading) stringResource(R.string.parent_login_loading) else stringResource(R.string.parent_login_continue))
+            Text(
+                text = stringResource(R.string.parent_login_title),
+                style = MaterialTheme.typography.headlineSmall,
+                textAlign = TextAlign.Center,
+            )
+            Text(
+                text = stringResource(R.string.parent_login_subtitle),
+                style = MaterialTheme.typography.bodyMedium,
+                textAlign = TextAlign.Center,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            OutlinedTextField(
+                value = parentIdInput,
+                onValueChange = onParentIdChange,
+                modifier = Modifier.fillMaxWidth(),
+                singleLine = true,
+                enabled = !isLoading,
+                label = { Text(stringResource(R.string.parent_id_label)) },
+                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+                keyboardActions = KeyboardActions(onDone = { onContinue() }),
+            )
+            Button(
+                onClick = onContinue,
+                enabled = !isLoading,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .then(WatchLikeMinTouch),
+            ) {
+                Text(if (isLoading) stringResource(R.string.parent_login_loading) else stringResource(R.string.parent_login_continue))
+            }
         }
     }
 }

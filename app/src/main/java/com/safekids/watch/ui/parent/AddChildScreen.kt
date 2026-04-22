@@ -1,6 +1,7 @@
 package com.safekids.watch.ui.parent
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -9,6 +10,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.text.KeyboardActions
@@ -42,6 +44,7 @@ import com.safekids.watch.R
 import com.safekids.watch.data.model.ParentChildInfo
 import com.safekids.watch.ui.components.SafeKidsTopBar
 import com.safekids.watch.ui.theme.WatchLikeMinTouch
+import com.safekids.watch.ui.theme.watchContentMaxWidth
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -141,78 +144,85 @@ fun AddChildScreen(
             )
         },
     ) { innerPadding ->
-        LazyColumn(
+        BoxWithConstraints(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding),
-            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            item {
-                Text(
-                    text = stringResource(R.string.parent_children_subtitle),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-
-            if (children.isEmpty()) {
+            LazyColumn(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .widthIn(max = watchContentMaxWidth(maxWidth))
+                    .align(Alignment.TopCenter),
+                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 12.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
                 item {
                     Text(
-                        text = stringResource(R.string.parent_no_children_yet),
-                        style = MaterialTheme.typography.bodyLarge,
+                        text = stringResource(R.string.parent_children_subtitle),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
-            } else {
-                items(children, key = { it.childId }) { row ->
-                    ChildRowCard(
-                        row = row,
-                        busy = isDeletingId == row.childId,
-                        onDeleteClick = { childToDelete = row.childId },
-                    )
-                }
-            }
 
-            if (showAddForm) {
-                item {
-                    Spacer(modifier = Modifier.height(8.dp))
-                    Card(
-                        colors = CardDefaults.cardColors(
-                            containerColor = MaterialTheme.colorScheme.surfaceVariant,
-                        ),
-                    ) {
-                        Column(
-                            modifier = Modifier.padding(16.dp),
-                            verticalArrangement = Arrangement.spacedBy(12.dp),
+                if (children.isEmpty()) {
+                    item {
+                        Text(
+                            text = stringResource(R.string.parent_no_children_yet),
+                            style = MaterialTheme.typography.bodyLarge,
+                        )
+                    }
+                } else {
+                    items(children, key = { it.childId }) { row ->
+                        ChildRowCard(
+                            row = row,
+                            busy = isDeletingId == row.childId,
+                            onDeleteClick = { childToDelete = row.childId },
+                        )
+                    }
+                }
+
+                if (showAddForm) {
+                    item {
+                        Spacer(modifier = Modifier.height(8.dp))
+                        Card(
+                            colors = CardDefaults.cardColors(
+                                containerColor = MaterialTheme.colorScheme.surfaceVariant,
+                            ),
                         ) {
-                            Text(
-                                text = stringResource(R.string.parent_add_child_title),
-                                style = MaterialTheme.typography.titleSmall,
-                            )
-                            OutlinedTextField(
-                                value = childIdInput,
-                                onValueChange = onChildIdChange,
-                                modifier = Modifier.fillMaxWidth(),
-                                singleLine = true,
-                                enabled = !isLoading,
-                                label = { Text(stringResource(R.string.child_id_label)) },
-                                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
-                                keyboardActions = KeyboardActions(onDone = { onSubmitAdd() }),
-                            )
-                            TextButton(
-                                onClick = onSubmitAdd,
-                                enabled = !isLoading,
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .then(WatchLikeMinTouch),
+                            Column(
+                                modifier = Modifier.padding(16.dp),
+                                verticalArrangement = Arrangement.spacedBy(12.dp),
                             ) {
                                 Text(
-                                    if (isLoading) {
-                                        stringResource(R.string.parent_child_adding)
-                                    } else {
-                                        stringResource(R.string.parent_child_add)
-                                    },
+                                    text = stringResource(R.string.parent_add_child_title),
+                                    style = MaterialTheme.typography.titleSmall,
                                 )
+                                OutlinedTextField(
+                                    value = childIdInput,
+                                    onValueChange = onChildIdChange,
+                                    modifier = Modifier.fillMaxWidth(),
+                                    singleLine = true,
+                                    enabled = !isLoading,
+                                    label = { Text(stringResource(R.string.child_id_label)) },
+                                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+                                    keyboardActions = KeyboardActions(onDone = { onSubmitAdd() }),
+                                )
+                                TextButton(
+                                    onClick = onSubmitAdd,
+                                    enabled = !isLoading,
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .then(WatchLikeMinTouch),
+                                ) {
+                                    Text(
+                                        if (isLoading) {
+                                            stringResource(R.string.parent_child_adding)
+                                        } else {
+                                            stringResource(R.string.parent_child_add)
+                                        },
+                                    )
+                                }
                             }
                         }
                     }

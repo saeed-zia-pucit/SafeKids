@@ -51,6 +51,8 @@ import androidx.compose.ui.unit.dp
 import com.safekids.watch.R
 import com.safekids.watch.data.model.ChildSession
 import com.safekids.watch.ui.theme.WatchLikeMinTouch
+import com.safekids.watch.ui.theme.isCompactWatch
+import com.safekids.watch.ui.theme.watchContentMaxWidth
 import com.safekids.watch.util.BatteryHelper
 import com.safekids.watch.util.hasLocationPermission
 
@@ -222,13 +224,15 @@ fun HomeScreen(
             .fillMaxSize()
             .padding(horizontal = 16.dp, vertical = 6.dp),
     ) {
-        val compactWatch = maxWidth < 220.dp
+        val compactWatch = isCompactWatch(maxWidth)
         val columns = if (compactWatch) 1 else 2
         val tileHeight: Dp = if (compactWatch) 50.dp else 58.dp
+        val topSafePadding: Dp = if (compactWatch) 14.dp else 10.dp
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .widthIn(max = if (compactWatch) 172.dp else 204.dp)
+                .widthIn(max = watchContentMaxWidth(maxWidth))
+                .padding(top = topSafePadding, bottom = 4.dp)
                 .align(Alignment.TopCenter),
         ) {
             Text(
@@ -244,7 +248,7 @@ fun HomeScreen(
                 textAlign = TextAlign.Center,
                 modifier = Modifier.fillMaxWidth(),
             )
-            Spacer(modifier = Modifier.height(6.dp))
+            Spacer(modifier = Modifier.height(4.dp))
 
             LazyVerticalGrid(
                 columns = GridCells.Fixed(columns),

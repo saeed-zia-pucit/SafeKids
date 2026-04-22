@@ -26,6 +26,8 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.unit.dp
 import com.safekids.watch.R
 import com.safekids.watch.ui.theme.WatchLikeMinTouch
+import com.safekids.watch.ui.theme.isCompactWatch
+import com.safekids.watch.ui.theme.watchContentMaxWidth
 
 @Composable
 fun PairingScreen(
@@ -68,11 +70,11 @@ fun PairingScreen(
             .padding(horizontal = 16.dp, vertical = 8.dp)
             .testTag("pairing_screen"),
     ) {
-        val compactWatch = maxWidth < 220.dp
+        val compactWatch = isCompactWatch(maxWidth)
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .widthIn(max = if (compactWatch) 172.dp else 204.dp)
+                .widthIn(max = watchContentMaxWidth(maxWidth))
                 .align(Alignment.Center),
             verticalArrangement = Arrangement.spacedBy(if (compactWatch) 8.dp else 12.dp, Alignment.CenterVertically),
             horizontalAlignment = Alignment.CenterHorizontally,

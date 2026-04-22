@@ -2,12 +2,14 @@ package com.safekids.watch.ui.parent
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
@@ -33,6 +35,7 @@ import com.safekids.watch.R
 import com.safekids.watch.data.model.SosEvent
 import com.safekids.watch.ui.components.SafeKidsTopBar
 import com.safekids.watch.ui.theme.WatchLikeMinTouch
+import com.safekids.watch.ui.theme.watchContentMaxWidth
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -65,66 +68,74 @@ fun ParentSosListScreen(
             )
         },
     ) { innerPadding ->
-        when {
-            isLoading -> Text(
-                text = stringResource(R.string.parent_loading),
-                modifier = Modifier.padding(innerPadding).padding(16.dp),
-            )
-            events.isEmpty() -> Text(
-                text = stringResource(R.string.parent_no_events),
-                modifier = Modifier.padding(innerPadding).padding(16.dp),
-            )
-            else -> LazyColumn(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(innerPadding),
-                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                items(events, key = { it.eventId }) { event ->
-                    Card(
-                        modifier = Modifier.fillMaxWidth(),
-                        colors = CardDefaults.cardColors(
-                            containerColor = if (!event.parentRead) {
-                                MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.35f)
-                            } else {
-                                MaterialTheme.colorScheme.surfaceVariant
-                            },
-                        ),
-                    ) {
-                        Row(
+        BoxWithConstraints(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(innerPadding),
+        ) {
+            val contentModifier = Modifier
+                .fillMaxWidth()
+                .widthIn(max = watchContentMaxWidth(maxWidth))
+                .align(Alignment.TopCenter)
+            when {
+                isLoading -> Text(
+                    text = stringResource(R.string.parent_loading),
+                    modifier = contentModifier.padding(horizontal = 16.dp, vertical = 12.dp),
+                )
+                events.isEmpty() -> Text(
+                    text = stringResource(R.string.parent_no_events),
+                    modifier = contentModifier.padding(horizontal = 16.dp, vertical = 12.dp),
+                )
+                else -> LazyColumn(
+                    modifier = contentModifier.fillMaxSize(),
+                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 12.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    items(events, key = { it.eventId }) { event ->
+                        Card(
                             modifier = Modifier.fillMaxWidth(),
-                            verticalAlignment = Alignment.CenterVertically,
+                            colors = CardDefaults.cardColors(
+                                containerColor = if (!event.parentRead) {
+                                    MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.35f)
+                                } else {
+                                    MaterialTheme.colorScheme.surfaceVariant
+                                },
+                            ),
                         ) {
-                            Column(
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .then(WatchLikeMinTouch)
-                                    .clickable { onEventClick(event.eventId) }
-                                    .padding(12.dp),
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                verticalAlignment = Alignment.CenterVertically,
                             ) {
-                                Text(
-                                    text = stringResource(R.string.parent_list_child, event.childId),
-                                    style = MaterialTheme.typography.titleSmall,
-                                )
-                                Text(
-                                    text = event.createdAtMillis?.let { timeFmt.format(Date(it)) } ?: "—",
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                )
-                                if (!event.parentRead) {
+                                Column(
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .then(WatchLikeMinTouch)
+                                        .clickable { onEventClick(event.eventId) }
+                                        .padding(12.dp),
+                                ) {
                                     Text(
-                                        text = stringResource(R.string.parent_list_unread),
-                                        style = MaterialTheme.typography.labelMedium,
-                                        color = MaterialTheme.colorScheme.error,
+                                        text = stringResource(R.string.parent_list_child, event.childId),
+                                        style = MaterialTheme.typography.titleSmall,
+                                    )
+                                    Text(
+                                        text = event.createdAtMillis?.let { timeFmt.format(Date(it)) } ?: "—",
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    )
+                                    if (!event.parentRead) {
+                                        Text(
+                                            text = stringResource(R.string.parent_list_unread),
+                                            style = MaterialTheme.typography.labelMedium,
+                                            color = MaterialTheme.colorScheme.error,
+                                        )
+                                    }
+                                }
+                                IconButton(onClick = { pendingDeleteId = event.eventId }) {
+                                    Icon(
+                                        imageVector = Icons.Filled.Delete,
+                                        contentDescription = stringResource(R.string.parent_list_event_delete_cd),
                                     )
                                 }
-                            }
-                            IconButton(onClick = { pendingDeleteId = event.eventId }) {
-                                Icon(
-                                    imageVector = Icons.Filled.Delete,
-                                    contentDescription = stringResource(R.string.parent_list_event_delete_cd),
-                                )
                             }
                         }
                     }

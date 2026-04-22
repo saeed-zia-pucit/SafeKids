@@ -3,6 +3,7 @@ package com.safekids.watch.ui.parent
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -13,6 +14,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
@@ -53,6 +55,8 @@ import androidx.compose.ui.unit.dp
 import com.safekids.watch.R
 import com.safekids.watch.data.model.ChildDeviceStatus
 import com.safekids.watch.ui.theme.WatchLikeMinTouch
+import com.safekids.watch.ui.theme.isCompactWatch
+import com.safekids.watch.ui.theme.watchContentMaxWidth
 
 private const val LowBatteryThresholdPercent = 20
 
@@ -197,91 +201,102 @@ fun ParentHomeScreen(
         ),
     )
 
-    Column(
+    BoxWithConstraints(
         modifier = modifier
             .fillMaxSize()
             .padding(horizontal = 16.dp, vertical = 12.dp),
     ) {
-        Text(
-            text = stringResource(R.string.parent_home_title),
-            style = MaterialTheme.typography.titleMedium,
-        )
-        Text(
-            text = stringResource(R.string.parent_home_parent_id, parentId),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        if (isLoading) {
-            Text(
-                text = stringResource(R.string.parent_loading),
-                style = MaterialTheme.typography.bodySmall,
-                modifier = Modifier.padding(top = 4.dp),
-            )
-        }
-        Spacer(modifier = Modifier.height(12.dp))
-
-        ParentDeviceStatusCard(
-            childDeviceStatus = childDeviceStatus,
-            hasLowBattery = hasLowBattery,
-            onClick = { showStatusDetail = true },
-        )
-
-        Spacer(modifier = Modifier.height(16.dp))
-
-        LazyVerticalGrid(
-            columns = GridCells.Fixed(2),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-            contentPadding = PaddingValues(bottom = 16.dp),
-            modifier = Modifier.fillMaxSize(),
+        val compactWatch = isCompactWatch(maxWidth)
+        val columns = if (compactWatch) 1 else 2
+        val tileHeight = if (compactWatch) 72.dp else 80.dp
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .widthIn(max = watchContentMaxWidth(maxWidth))
+                .align(Alignment.TopCenter),
         ) {
-            items(tiles, key = { it.labelRes }) { tile ->
-                val containerColor = when {
-                    tile.useErrorColors && tile.action == ParentTileAction.Sos ->
-                        scheme.errorContainer
-                    tile.useErrorColors && tile.action == ParentTileAction.Location ->
-                        scheme.tertiaryContainer
-                    tile.useErrorColors && tile.action == ParentTileAction.Messages ->
-                        scheme.secondaryContainer
-                    tile.useErrorColors && tile.action == ParentTileAction.Watch ->
-                        scheme.errorContainer
-                    tile.useErrorColors && tile.action == ParentTileAction.Geofence ->
-                        scheme.tertiaryContainer
-                    tile.action == ParentTileAction.Logout -> scheme.surfaceVariant
-                    else -> scheme.primaryContainer
-                }
-                val contentColor = when {
-                    tile.useErrorColors && tile.action == ParentTileAction.Sos ->
-                        scheme.onErrorContainer
-                    tile.useErrorColors && tile.action == ParentTileAction.Location ->
-                        scheme.onTertiaryContainer
-                    tile.useErrorColors && tile.action == ParentTileAction.Messages ->
-                        scheme.onSecondaryContainer
-                    tile.useErrorColors && tile.action == ParentTileAction.Watch ->
-                        scheme.onErrorContainer
-                    tile.useErrorColors && tile.action == ParentTileAction.Geofence ->
-                        scheme.onTertiaryContainer
-                    tile.action == ParentTileAction.Logout -> scheme.onSurfaceVariant
-                    else -> scheme.onPrimaryContainer
-                }
-                ParentAppIconTile(
-                    label = stringResource(tile.labelRes),
-                    icon = tile.icon,
-                    containerColor = containerColor,
-                    contentColor = contentColor,
-                    badgeCount = tile.badgeCount,
-                    onClick = {
-                        when (tile.action) {
-                            ParentTileAction.Sos -> onSosListClick()
-                            ParentTileAction.Location -> onLocationListClick()
-                            ParentTileAction.Messages -> onMessageListClick()
-                            ParentTileAction.Watch -> onWatchListClick()
-                            ParentTileAction.Geofence -> onGeofenceClick()
-                            ParentTileAction.AddChild -> onAddChildClick()
-                            ParentTileAction.Logout -> onLogout()
-                        }
-                    },
+            Text(
+                text = stringResource(R.string.parent_home_title),
+                style = MaterialTheme.typography.titleMedium,
+            )
+            Text(
+                text = stringResource(R.string.parent_home_parent_id, parentId),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            if (isLoading) {
+                Text(
+                    text = stringResource(R.string.parent_loading),
+                    style = MaterialTheme.typography.bodySmall,
+                    modifier = Modifier.padding(top = 4.dp),
                 )
+            }
+            Spacer(modifier = Modifier.height(12.dp))
+
+            ParentDeviceStatusCard(
+                childDeviceStatus = childDeviceStatus,
+                hasLowBattery = hasLowBattery,
+                onClick = { showStatusDetail = true },
+            )
+
+            Spacer(modifier = Modifier.height(16.dp))
+
+            LazyVerticalGrid(
+                columns = GridCells.Fixed(columns),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+                contentPadding = PaddingValues(bottom = 16.dp),
+                modifier = Modifier.fillMaxSize(),
+            ) {
+                items(tiles, key = { it.labelRes }) { tile ->
+                    val containerColor = when {
+                        tile.useErrorColors && tile.action == ParentTileAction.Sos ->
+                            scheme.errorContainer
+                        tile.useErrorColors && tile.action == ParentTileAction.Location ->
+                            scheme.tertiaryContainer
+                        tile.useErrorColors && tile.action == ParentTileAction.Messages ->
+                            scheme.secondaryContainer
+                        tile.useErrorColors && tile.action == ParentTileAction.Watch ->
+                            scheme.errorContainer
+                        tile.useErrorColors && tile.action == ParentTileAction.Geofence ->
+                            scheme.tertiaryContainer
+                        tile.action == ParentTileAction.Logout -> scheme.surfaceVariant
+                        else -> scheme.primaryContainer
+                    }
+                    val contentColor = when {
+                        tile.useErrorColors && tile.action == ParentTileAction.Sos ->
+                            scheme.onErrorContainer
+                        tile.useErrorColors && tile.action == ParentTileAction.Location ->
+                            scheme.onTertiaryContainer
+                        tile.useErrorColors && tile.action == ParentTileAction.Messages ->
+                            scheme.onSecondaryContainer
+                        tile.useErrorColors && tile.action == ParentTileAction.Watch ->
+                            scheme.onErrorContainer
+                        tile.useErrorColors && tile.action == ParentTileAction.Geofence ->
+                            scheme.onTertiaryContainer
+                        tile.action == ParentTileAction.Logout -> scheme.onSurfaceVariant
+                        else -> scheme.onPrimaryContainer
+                    }
+                    ParentAppIconTile(
+                        label = stringResource(tile.labelRes),
+                        icon = tile.icon,
+                        containerColor = containerColor,
+                        contentColor = contentColor,
+                        badgeCount = tile.badgeCount,
+                        tileHeight = tileHeight,
+                        onClick = {
+                            when (tile.action) {
+                                ParentTileAction.Sos -> onSosListClick()
+                                ParentTileAction.Location -> onLocationListClick()
+                                ParentTileAction.Messages -> onMessageListClick()
+                                ParentTileAction.Watch -> onWatchListClick()
+                                ParentTileAction.Geofence -> onGeofenceClick()
+                                ParentTileAction.AddChild -> onAddChildClick()
+                                ParentTileAction.Logout -> onLogout()
+                            }
+                        },
+                    )
+                }
             }
         }
     }
@@ -370,6 +385,7 @@ private fun ParentAppIconTile(
     containerColor: Color,
     contentColor: Color,
     badgeCount: Int,
+    tileHeight: androidx.compose.ui.unit.Dp,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -380,7 +396,7 @@ private fun ParentAppIconTile(
         Card(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(80.dp)
+                .height(tileHeight)
                 .clip(RoundedCornerShape(16.dp))
                 .then(WatchLikeMinTouch)
                 .clickable(onClick = onClick),
