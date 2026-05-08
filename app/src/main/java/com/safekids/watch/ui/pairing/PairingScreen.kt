@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.text.KeyboardActions
@@ -21,6 +22,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.unit.dp
@@ -67,34 +69,40 @@ fun PairingScreen(
     BoxWithConstraints(
         modifier = modifier
             .fillMaxSize()
-            .padding(horizontal = 16.dp, vertical = 8.dp)
+            .padding(vertical = 12.dp)
             .testTag("pairing_screen"),
     ) {
         val compactWatch = isCompactWatch(maxWidth)
         Column(
             modifier = Modifier
                 .fillMaxSize()
+                .padding(horizontal = if (compactWatch) 20.dp else 16.dp)
                 .widthIn(max = watchContentMaxWidth(maxWidth))
                 .align(Alignment.Center),
-            verticalArrangement = Arrangement.spacedBy(if (compactWatch) 8.dp else 12.dp, Alignment.CenterVertically),
+            verticalArrangement = Arrangement.spacedBy(if (compactWatch) 6.dp else 10.dp, Alignment.Top),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Text(
                 text = stringResource(R.string.pairing_title),
-                style = MaterialTheme.typography.titleMedium.copy(fontSize = if (compactWatch) 16.sp else 18.sp),
+                style = MaterialTheme.typography.titleMedium.copy(fontSize = if (compactWatch) 15.sp else 18.sp),
                 textAlign = TextAlign.Center,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
             )
             Text(
                 text = stringResource(R.string.pairing_subtitle),
-                style = MaterialTheme.typography.labelSmall,
+                style = MaterialTheme.typography.bodySmall.copy(fontSize = if (compactWatch) 11.sp else 12.sp),
                 textAlign = TextAlign.Center,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = if (compactWatch) 3 else 4,
+                overflow = TextOverflow.Ellipsis,
             )
             OutlinedTextField(
                 value = childIdInput,
                 onValueChange = onChildIdChange,
                 modifier = Modifier
                     .fillMaxWidth()
+                    .heightIn(min = if (compactWatch) 48.dp else 56.dp)
                     .testTag("pairing_child_id_input"),
                 singleLine = true,
                 enabled = !isLoading,
@@ -107,13 +115,14 @@ fun PairingScreen(
                 enabled = !isLoading,
                 modifier = Modifier
                     .fillMaxWidth()
+                    .heightIn(min = if (compactWatch) 40.dp else 48.dp)
                     .then(WatchLikeMinTouch)
                     .testTag("pairing_continue_button"),
             ) {
                 Text(
                     if (isLoading) stringResource(R.string.pairing_loading)
                     else stringResource(R.string.pairing_continue),
-                    style = MaterialTheme.typography.labelSmall,
+                    style = MaterialTheme.typography.labelMedium,
                 )
             }
         }
