@@ -3,6 +3,7 @@ package com.safekids.watch.ui.pairing
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -69,17 +70,17 @@ fun PairingScreen(
     BoxWithConstraints(
         modifier = modifier
             .fillMaxSize()
-            .padding(vertical = 12.dp)
             .testTag("pairing_screen"),
     ) {
         val compactWatch = isCompactWatch(maxWidth)
         Column(
             modifier = Modifier
                 .fillMaxSize()
+                .padding(top = 8.dp, bottom = if (compactWatch) 28.dp else 20.dp)
                 .padding(horizontal = if (compactWatch) 20.dp else 16.dp)
                 .widthIn(max = watchContentMaxWidth(maxWidth))
                 .align(Alignment.Center),
-            verticalArrangement = Arrangement.spacedBy(if (compactWatch) 6.dp else 10.dp, Alignment.Top),
+            verticalArrangement = Arrangement.spacedBy(if (compactWatch) 4.dp else 8.dp, Alignment.Top),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Text(
@@ -102,7 +103,7 @@ fun PairingScreen(
                 onValueChange = onChildIdChange,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .heightIn(min = if (compactWatch) 48.dp else 56.dp)
+                    .heightIn(min = if (compactWatch) 44.dp else 52.dp)
                     .testTag("pairing_child_id_input"),
                 singleLine = true,
                 enabled = !isLoading,
@@ -110,20 +111,24 @@ fun PairingScreen(
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
                 keyboardActions = KeyboardActions(onDone = { onContinue() }),
             )
-            Button(
-                onClick = onContinue,
-                enabled = !isLoading,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .heightIn(min = if (compactWatch) 40.dp else 48.dp)
-                    .then(WatchLikeMinTouch)
-                    .testTag("pairing_continue_button"),
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.Center,
             ) {
-                Text(
-                    if (isLoading) stringResource(R.string.pairing_loading)
-                    else stringResource(R.string.pairing_continue),
-                    style = MaterialTheme.typography.labelMedium,
-                )
+                Button(
+                    onClick = onContinue,
+                    enabled = !isLoading,
+                    modifier = Modifier
+                        .widthIn(max = if (compactWatch) 132.dp else 168.dp)
+                        .then(WatchLikeMinTouch)
+                        .testTag("pairing_continue_button"),
+                ) {
+                    Text(
+                        if (isLoading) stringResource(R.string.pairing_loading)
+                        else stringResource(R.string.pairing_continue),
+                        style = MaterialTheme.typography.labelMedium,
+                    )
+                }
             }
         }
     }
