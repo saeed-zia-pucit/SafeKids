@@ -103,6 +103,24 @@ service cloud.firestore {
       allow delete: if true;
     }
 
+    match /parents/{parentId}/calls/{callId} {
+      allow read, write: if true;
+      match /ice_from_caller/{iceId} {
+        allow read, write: if true;
+      }
+      match /ice_from_callee/{iceId} {
+        allow read, write: if true;
+      }
+    }
+
+    match /children/{childId}/call_invite/{docId} {
+      allow read, write: if true;
+    }
+
+    match /parents/{parentId}/watch_call_request/{docId} {
+      allow read, write: if true;
+    }
+
     match /parents/{parentId}/geofence_events/{eventId} {
       allow create: if request.resource.data.type == 'geofence_exit'
         && request.resource.data.status == 'open'

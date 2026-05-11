@@ -54,6 +54,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.safekids.watch.R
 import com.safekids.watch.data.model.ChildDeviceStatus
+import com.safekids.watch.data.model.CallSessionFields
+import com.safekids.watch.model.WatchCallRequest
 import com.safekids.watch.ui.theme.WatchLikeMinTouch
 import com.safekids.watch.ui.theme.isCompactWatch
 import com.safekids.watch.ui.theme.watchContentMaxWidth
@@ -95,6 +97,9 @@ fun ParentHomeScreen(
     onGeofenceClick: () -> Unit,
     onAddChildClick: () -> Unit,
     onLogout: () -> Unit,
+    pendingWatchCallRequest: WatchCallRequest?,
+    onAcceptWatchCallRequest: (WatchCallRequest) -> Unit,
+    onDeclineWatchCallRequest: (WatchCallRequest) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val scheme = MaterialTheme.colorScheme
@@ -144,6 +149,34 @@ fun ParentHomeScreen(
             confirmButton = {
                 TextButton(onClick = { showStatusDetail = false }) {
                     Text(stringResource(R.string.error_dialog_ok))
+                }
+            },
+        )
+    }
+
+    if (pendingWatchCallRequest != null) {
+        val childId = pendingWatchCallRequest.childId
+        val isVideo = pendingWatchCallRequest.type == CallSessionFields.TYPE_VIDEO
+        AlertDialog(
+            onDismissRequest = { onDeclineWatchCallRequest(pendingWatchCallRequest) },
+            title = { Text(stringResource(R.string.incoming_call_title)) },
+            text = {
+                Text(
+                    if (isVideo) {
+                        stringResource(R.string.parent_incoming_watch_call_video, childId)
+                    } else {
+                        stringResource(R.string.parent_incoming_watch_call_audio, childId)
+                    },
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = { onAcceptWatchCallRequest(pendingWatchCallRequest) }) {
+                    Text(stringResource(R.string.incoming_call_accept))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { onDeclineWatchCallRequest(pendingWatchCallRequest) }) {
+                    Text(stringResource(R.string.incoming_call_decline))
                 }
             },
         )

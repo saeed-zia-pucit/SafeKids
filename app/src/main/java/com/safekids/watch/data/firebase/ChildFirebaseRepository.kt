@@ -6,6 +6,7 @@ import com.google.firebase.firestore.FirebaseFirestoreException
 import com.safekids.watch.data.model.ChildFields
 import com.safekids.watch.data.model.ChildSession
 import com.safekids.watch.data.model.FirestorePaths
+import com.safekids.watch.data.model.WatchCallRequestFields
 import com.safekids.watch.data.model.ChildDeviceStatusFields
 import com.safekids.watch.data.model.ChildMessageEventFields
 import com.safekids.watch.data.model.GeofenceExitEventFields
@@ -280,6 +281,29 @@ class ChildFirebaseRepository(
                 .add(payload)
                 .await()
             Result.success(ref.id)
+        } catch (e: FirebaseFirestoreException) {
+            Result.failure(Exception(mapFirestoreToCode(e), e))
+        } catch (e: Exception) {
+            Result.failure(Exception("unknown", e))
+        }
+    }
+
+    suspend fun publishWatchCallRequest(session: ChildSession, callType: String): Result<Unit> {
+        return try {
+            val payload = hashMapOf<String, Any>(
+                WatchCallRequestFields.PARENT_ID to session.parentId,
+                WatchCallRequestFields.CHILD_ID to session.childId,
+                WatchCallRequestFields.TYPE to callType,
+                WatchCallRequestFields.CLIENT_TIME_MS to System.currentTimeMillis(),
+            )
+            firestore
+                .collection(FirestorePaths.PARENTS)
+                .document(session.parentId)
+                .collection(FirestorePaths.WATCH_CALL_REQUEST_COLL)
+                .document(FirestorePaths.WATCH_CALL_REQUEST_DOC_ID)
+                .set(payload)
+                .await()
+            Result.success(Unit)
         } catch (e: FirebaseFirestoreException) {
             Result.failure(Exception(mapFirestoreToCode(e), e))
         } catch (e: Exception) {

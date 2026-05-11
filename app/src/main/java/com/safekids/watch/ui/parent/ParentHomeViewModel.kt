@@ -9,6 +9,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.safekids.watch.data.firebase.ParentFirebaseRepository
+import com.safekids.watch.data.firebase.CallSignalingRepository
+import com.safekids.watch.data.model.CallSessionFields
 import com.safekids.watch.data.model.ChildDeviceStatus
 import com.safekids.watch.data.model.ChildMessageEvent
 import com.safekids.watch.data.model.GeofenceExitEvent
@@ -17,6 +19,8 @@ import com.safekids.watch.data.model.SosEvent
 import com.safekids.watch.data.model.WatchRemovedEvent
 import com.safekids.watch.data.session.SeenAlertIdsStore
 import com.safekids.watch.notification.ParentNotificationHelper
+import com.safekids.watch.model.CallInvite
+import com.safekids.watch.model.WatchCallRequest
 import kotlinx.coroutines.launch
 
 class ParentHomeViewModel(
@@ -24,6 +28,7 @@ class ParentHomeViewModel(
     private val parentId: String,
     private val repo: ParentFirebaseRepository,
     private val seenStore: SeenAlertIdsStore,
+    private val signaling: CallSignalingRepository,
 ) : AndroidViewModel(application) {
 
     var sosEvents: List<SosEvent> by mutableStateOf(emptyList())
@@ -60,6 +65,9 @@ class ParentHomeViewModel(
         private set
 
     var isLoading: Boolean by mutableStateOf(true)
+        private set
+
+    var pendingWatchCallRequest: WatchCallRequest? by mutableStateOf(null)
         private set
 
     init {
@@ -136,6 +144,46 @@ class ParentHomeViewModel(
                 unreadGeofenceCount = list.count { !it.parentRead }
             }
         }
+        viewModelScope.launch {
+            signaling.listenWatchCallRequest(parentId).collect { req ->
+                pendingWatchCallRequest = req
+            }
+        }
+    }
+
+    fun dismissWatchCallRequest() {
+        pendingWatchCallRequest = null
+    }
+
+    fun declineWatchCallRequest(req: WatchCallRequest) {
+        viewModelScope.launch {
+            runCatching { signaling.clearWatchCallRequest(req.parentId) }
+            pendingWatchCallRequest = null
+        }
+    }
+
+    fun acceptWatchCallRequest(
+        req: WatchCallRequest,
+        onCallReady: (CallInvite) -> Unit,
+    ) {
+        viewModelScope.launch {
+            val type = if (req.type == CallSessionFields.TYPE_VIDEO) {
+                CallSessionFields.TYPE_VIDEO
+            } else {
+                CallSessionFields.TYPE_AUDIO
+            }
+            runCatching {
+                signaling.createCallAndInvite(
+                    parentId = req.parentId,
+                    childId = req.childId,
+                    type = type,
+                )
+            }.onSuccess { invite ->
+                runCatching { signaling.clearWatchCallRequest(req.parentId) }
+                pendingWatchCallRequest = null
+                onCallReady(invite)
+            }
+        }
     }
 
     class Factory(
@@ -143,10 +191,11 @@ class ParentHomeViewModel(
         private val parentId: String,
         private val repo: ParentFirebaseRepository,
         private val seenStore: SeenAlertIdsStore,
+        private val signaling: CallSignalingRepository,
     ) : ViewModelProvider.Factory {
         @Suppress("UNCHECKED_CAST")
         override fun <T : ViewModel> create(modelClass: Class<T>): T {
-            return ParentHomeViewModel(application, parentId, repo, seenStore) as T
+            return ParentHomeViewModel(application, parentId, repo, seenStore, signaling) as T
         }
     }
 }

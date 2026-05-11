@@ -8,10 +8,16 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
+import com.safekids.watch.R
+import com.safekids.watch.data.firebase.CallSignalingRepository
 import com.safekids.watch.data.firebase.ChildFirebaseRepository
 import com.safekids.watch.data.location.DeviceLocationHelper
+import com.safekids.watch.data.model.CallSessionFields
 import com.safekids.watch.data.model.ChildSession
 import com.safekids.watch.geofence.ChildGeofenceRegistrar
+import com.safekids.watch.model.CallInvite
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.launch
 
 class HomeViewModel(
@@ -19,13 +25,71 @@ class HomeViewModel(
     private val session: ChildSession,
     private val firebase: ChildFirebaseRepository,
     private val locationHelper: DeviceLocationHelper,
+    private val signaling: CallSignalingRepository,
 ) : AndroidViewModel(application) {
+
+    companion object {
+        private const val INVITE_MAX_AGE_MS = 120_000L
+    }
 
     init {
         viewModelScope.launch {
             firebase.listenGeofenceZonesForChild(session.parentId, session.childId).collect { zones ->
                 ChildGeofenceRegistrar.sync(getApplication(), zones, session)
             }
+        }
+        viewModelScope.launch {
+            signaling.listenInvite(session.childId).collect { inv ->
+                incomingCallInvite = inv?.takeIf { isFreshInvite(it) }
+            }
+        }
+    }
+
+    var incomingCallInvite: CallInvite? by mutableStateOf(null)
+        private set
+
+    var outboundCallBanner: String? by mutableStateOf(null)
+        private set
+
+    fun clearIncomingCallInvite() {
+        incomingCallInvite = null
+    }
+
+    private fun isFreshInvite(inv: CallInvite): Boolean {
+        val t = inv.clientTimeMs
+        if (t <= 0L) return true
+        val age = System.currentTimeMillis() - t
+        return age in 0..INVITE_MAX_AGE_MS
+    }
+
+    fun declineIncomingCall(inv: CallInvite) {
+        viewModelScope.launch {
+            runCatching { signaling.markEnded(inv.parentId, inv.callId) }
+            runCatching { signaling.clearInvite(session.childId) }
+            incomingCallInvite = null
+        }
+    }
+
+    fun requestParentCall(audioOnly: Boolean) {
+        viewModelScope.launch {
+            outboundCallBanner = null
+            val type = if (audioOnly) {
+                CallSessionFields.TYPE_AUDIO
+            } else {
+                CallSessionFields.TYPE_VIDEO
+            }
+            firebase.publishWatchCallRequest(session, type).fold(
+                onSuccess = {
+                    outboundCallBanner =
+                        getApplication<Application>().getString(R.string.watch_call_request_sent)
+                },
+                onFailure = {
+                    outboundCallBanner =
+                        getApplication<Application>().getString(R.string.watch_call_request_failed)
+                },
+            )
+            delay(4000)
+            outboundCallBanner = null
         }
     }
 
@@ -218,10 +282,17 @@ class HomeViewModel(
         private val session: ChildSession,
         private val firebase: ChildFirebaseRepository,
         private val locationHelper: DeviceLocationHelper,
+        private val signaling: CallSignalingRepository,
     ) : ViewModelProvider.Factory {
         @Suppress("UNCHECKED_CAST")
         override fun <T : ViewModel> create(modelClass: Class<T>): T {
-            return HomeViewModel(application, session, firebase, locationHelper) as T
+            return HomeViewModel(
+                application,
+                session,
+                firebase,
+                locationHelper,
+                signaling,
+            ) as T
         }
     }
 }

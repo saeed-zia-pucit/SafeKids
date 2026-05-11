@@ -31,6 +31,48 @@ object FirestorePaths {
     const val CHILD_DEVICE_STATUS = "child_device_status"
     const val GEOFENCES = "geofences"
     const val GEOFENCE_EVENTS = "geofence_events"
+
+    /** WebRTC: parents/{pid}/calls/{callId} + ice_from_caller / ice_from_callee */
+    const val CALLS = "calls"
+    const val CALL_INVITE_COLL = "call_invite"
+    const val CALL_INVITE_DOC_ID = "current"
+    /** Watch asks parent app to start the call: parents/{pid}/watch_call_request/current */
+    const val WATCH_CALL_REQUEST_COLL = "watch_call_request"
+    const val WATCH_CALL_REQUEST_DOC_ID = "current"
+}
+
+object CallSessionFields {
+    const val CHILD_ID = "childId"
+    const val PARENT_ID = "parentId"
+    const val TYPE = "type"
+    const val STATE = "state"
+    const val CREATED_AT = "createdAt"
+    const val OFFER_SDP = "offerSdp"
+    const val ANSWER_SDP = "answerSdp"
+    const val TYPE_AUDIO = "audio"
+    const val TYPE_VIDEO = "video"
+    const val STATE_OFFERING = "offering"
+    const val STATE_ENDED = "ended"
+}
+
+object CallInviteFields {
+    const val PARENT_ID = "parentId"
+    const val CALL_ID = "callId"
+    const val TYPE = "type"
+    const val CLIENT_TIME_MS = "clientTimeMs"
+}
+
+object WatchCallRequestFields {
+    const val PARENT_ID = "parentId"
+    const val CHILD_ID = "childId"
+    const val TYPE = "type"
+    const val CLIENT_TIME_MS = "clientTimeMs"
+}
+
+object IceCandidateFields {
+    const val SDP_MID = "sdpMid"
+    const val SDP_M_LINE_INDEX = "sdpMLineIndex"
+    const val SDP = "candidate"
 }
 
 object ChildFields {

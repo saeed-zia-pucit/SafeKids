@@ -19,6 +19,8 @@ import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Chat
+import androidx.compose.material.icons.filled.Call
+import androidx.compose.material.icons.filled.VideoCall
 import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Watch
@@ -28,6 +30,7 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -49,7 +52,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.safekids.watch.R
+import com.safekids.watch.data.model.CallSessionFields
 import com.safekids.watch.data.model.ChildSession
+import com.safekids.watch.model.CallInvite
 import com.safekids.watch.ui.theme.WatchLikeMinTouch
 import com.safekids.watch.ui.theme.isCompactWatch
 import com.safekids.watch.ui.theme.watchContentMaxWidth
@@ -68,6 +73,8 @@ private data class HomeTile(
 private enum class HomeTileAction {
     Sos,
     LocationShare,
+    CallParentAudio,
+    CallParentVideo,
     Messages,
     WatchRemoved,
     Logout,
@@ -93,6 +100,12 @@ fun HomeScreen(
     onMessagesClick: () -> Unit,
     onLogout: () -> Unit,
     onSyncBattery: (Int?) -> Unit,
+    outboundCallBanner: String?,
+    onNotifyParentAudioCall: () -> Unit,
+    onNotifyParentVideoCall: () -> Unit,
+    incomingCallInvite: CallInvite?,
+    onAcceptIncomingCall: (CallInvite) -> Unit,
+    onDeclineIncomingCall: (CallInvite) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val sosErrorMessage = when (sosErrorCode) {
@@ -174,6 +187,30 @@ fun HomeScreen(
         )
     }
 
+    if (incomingCallInvite != null) {
+        val isVideo = incomingCallInvite.type == CallSessionFields.TYPE_VIDEO
+        AlertDialog(
+            onDismissRequest = { onDeclineIncomingCall(incomingCallInvite) },
+            title = { Text(stringResource(R.string.incoming_call_title)) },
+            text = {
+                Text(
+                    if (isVideo) stringResource(R.string.incoming_call_body_video)
+                    else stringResource(R.string.incoming_call_body_audio),
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = { onAcceptIncomingCall(incomingCallInvite) }) {
+                    Text(stringResource(R.string.incoming_call_accept))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { onDeclineIncomingCall(incomingCallInvite) }) {
+                    Text(stringResource(R.string.incoming_call_decline))
+                }
+            },
+        )
+    }
+
     val scheme = MaterialTheme.colorScheme
 
     val tiles = listOf(
@@ -192,6 +229,22 @@ fun HomeScreen(
             contentColor = scheme.onPrimaryContainer,
             action = HomeTileAction.LocationShare,
             testTag = "home_tile_share_location",
+        ),
+        HomeTile(
+            labelRes = R.string.tile_call_audio,
+            icon = Icons.Filled.Call,
+            containerColor = scheme.secondaryContainer,
+            contentColor = scheme.onSecondaryContainer,
+            action = HomeTileAction.CallParentAudio,
+            testTag = "home_tile_call_audio",
+        ),
+        HomeTile(
+            labelRes = R.string.tile_call_video,
+            icon = Icons.Filled.VideoCall,
+            containerColor = scheme.tertiaryContainer,
+            contentColor = scheme.onTertiaryContainer,
+            action = HomeTileAction.CallParentVideo,
+            testTag = "home_tile_call_video",
         ),
         HomeTile(
             labelRes = R.string.tile_messages_child,
@@ -250,6 +303,23 @@ fun HomeScreen(
             )
             Spacer(modifier = Modifier.height(4.dp))
 
+            if (!outboundCallBanner.isNullOrBlank()) {
+                Surface(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(bottom = 6.dp),
+                    shape = RoundedCornerShape(12.dp),
+                    color = scheme.primaryContainer.copy(alpha = 0.45f),
+                ) {
+                    Text(
+                        text = outboundCallBanner,
+                        style = MaterialTheme.typography.labelSmall,
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                        textAlign = TextAlign.Center,
+                    )
+                }
+            }
+
             LazyVerticalGrid(
                 columns = GridCells.Fixed(columns),
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
@@ -262,6 +332,9 @@ fun HomeScreen(
                         HomeTileAction.Sos -> sosState !is HomeViewModel.SosUiState.Sending
                         HomeTileAction.LocationShare ->
                             locationShareState !is HomeViewModel.LocationShareUiState.Sending
+                        HomeTileAction.CallParentAudio,
+                        HomeTileAction.CallParentVideo,
+                        -> true
                         HomeTileAction.Messages -> true
                         HomeTileAction.WatchRemoved ->
                             watchRemovedState !is HomeViewModel.WatchRemovedUiState.Sending
@@ -288,6 +361,9 @@ fun HomeScreen(
                                     stringResource(R.string.location_share_sent_ack)
                                 else -> null
                             }
+                            HomeTileAction.CallParentAudio,
+                            HomeTileAction.CallParentVideo,
+                            -> null
                             HomeTileAction.Messages -> null
                             HomeTileAction.WatchRemoved -> when (watchRemovedState) {
                                 is HomeViewModel.WatchRemovedUiState.Sending ->
@@ -314,6 +390,8 @@ fun HomeScreen(
                                         onRequestLocationPermission(onLocationShareClick)
                                     }
                                 }
+                                HomeTileAction.CallParentAudio -> onNotifyParentAudioCall()
+                                HomeTileAction.CallParentVideo -> onNotifyParentVideoCall()
                                 HomeTileAction.Messages -> onMessagesClick()
                                 HomeTileAction.WatchRemoved -> onWatchRemovedClick()
                                 HomeTileAction.Logout -> onLogout()

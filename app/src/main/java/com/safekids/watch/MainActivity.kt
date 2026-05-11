@@ -4,6 +4,7 @@ import android.Manifest
 import android.app.Application
 import android.os.Build
 import android.content.pm.PackageManager
+import android.net.Uri
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -20,10 +21,14 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navArgument
 import kotlinx.coroutines.launch
+import com.safekids.watch.data.model.CallSessionFields
+import com.safekids.watch.ui.call.ChildActiveCallRoute
 import com.safekids.watch.ui.home.ChildPredefinedMessagesScreen
 import com.safekids.watch.ui.home.HomeScreen
 import com.safekids.watch.ui.home.HomeViewModel
@@ -128,6 +133,7 @@ class MainActivity : ComponentActivity() {
                                     s,
                                     AppGraph.firebase,
                                     AppGraph.locationHelper,
+                                    AppGraph.callSignaling,
                                 ),
                             )
                             HomeScreen(
@@ -160,6 +166,59 @@ class MainActivity : ComponentActivity() {
                                     scope.launch { AppGraph.sessionStore.clearSession() }
                                 },
                                 onSyncBattery = vm::syncBatteryToParent,
+                                outboundCallBanner = vm.outboundCallBanner,
+                                onNotifyParentAudioCall = { vm.requestParentCall(audioOnly = true) },
+                                onNotifyParentVideoCall = { vm.requestParentCall(audioOnly = false) },
+                                incomingCallInvite = vm.incomingCallInvite,
+                                onAcceptIncomingCall = { invite ->
+                                    val video = invite.type == CallSessionFields.TYPE_VIDEO
+                                    navController.navigate(
+                                        "child_active_call/" +
+                                            "${Uri.encode(invite.parentId)}/" +
+                                            "${Uri.encode(invite.callId)}/" +
+                                            if (video) 1 else 0,
+                                    )
+                                    vm.clearIncomingCallInvite()
+                                },
+                                onDeclineIncomingCall = vm::declineIncomingCall,
+                            )
+                        }
+
+                        composable(
+                            route = Routes.ChildActiveCall,
+                            arguments = listOf(
+                                navArgument("parentId") { type = NavType.StringType },
+                                navArgument("callId") { type = NavType.StringType },
+                                navArgument("videoFlag") {
+                                    type = NavType.IntType
+                                    defaultValue = 0
+                                },
+                            ),
+                        ) { entry ->
+                            val s = childSession
+                            if (s == null) {
+                                LaunchedEffect(Unit) {
+                                    navController.navigate(Routes.Pairing) {
+                                        popUpTo(0) { inclusive = true }
+                                    }
+                                }
+                                return@composable
+                            }
+                            val parentId = entry.arguments?.getString("parentId").orEmpty()
+                            val callId = entry.arguments?.getString("callId").orEmpty()
+                            val isVideo =
+                                (entry.arguments?.getInt("videoFlag") ?: 0) != 0
+                            if (parentId.isBlank() || callId.isBlank()) {
+                                LaunchedEffect(Unit) { navController.popBackStack() }
+                                return@composable
+                            }
+                            ChildActiveCallRoute(
+                                session = s,
+                                parentId = parentId,
+                                callId = callId,
+                                isVideoCall = isVideo,
+                                signaling = AppGraph.callSignaling,
+                                onFinished = { navController.popBackStack() },
                             )
                         }
 
@@ -185,6 +244,7 @@ class MainActivity : ComponentActivity() {
                                     s,
                                     AppGraph.firebase,
                                     AppGraph.locationHelper,
+                                    AppGraph.callSignaling,
                                 ),
                             )
                             ChildPredefinedMessagesScreen(
