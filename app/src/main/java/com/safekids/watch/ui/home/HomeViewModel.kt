@@ -29,7 +29,7 @@ class HomeViewModel(
 ) : AndroidViewModel(application) {
 
     companion object {
-        private const val INVITE_MAX_AGE_MS = 120_000L
+        private const val INVITE_MAX_AGE_MS = 300_000L
     }
 
     init {
@@ -59,7 +59,8 @@ class HomeViewModel(
         val t = inv.clientTimeMs
         if (t <= 0L) return true
         val age = System.currentTimeMillis() - t
-        return age in 0..INVITE_MAX_AGE_MS
+        // Accept moderate clock skew between parent/watch devices.
+        return kotlin.math.abs(age) <= INVITE_MAX_AGE_MS
     }
 
     fun declineIncomingCall(inv: CallInvite) {
