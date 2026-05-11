@@ -22,6 +22,7 @@ import androidx.compose.material.icons.filled.CallEnd
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CenterAlignedTopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FloatingActionButton
@@ -37,8 +38,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.viewinterop.AndroidView
 import com.safekids.watch.R
+import com.safekids.watch.ui.theme.HarmainPalette
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -61,13 +64,26 @@ fun InAppCallScreen(
     BackHandler { onHangUp() }
     Scaffold(
         modifier = modifier.fillMaxSize(),
-        containerColor = MaterialTheme.colorScheme.background,
+        containerColor = HarmainPalette.Graphite,
         topBar = {
             CenterAlignedTopAppBar(
+                colors = TopAppBarDefaults.centerAlignedTopAppBarColors(
+                    containerColor = Color.Transparent,
+                    scrolledContainerColor = Color.Transparent,
+                    titleContentColor = HarmainPalette.WhiteHighlight,
+                ),
                 title = {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text(title, style = MaterialTheme.typography.titleMedium)
-                        Text(subtitle, style = MaterialTheme.typography.bodySmall)
+                        Text(
+                            title,
+                            style = MaterialTheme.typography.titleMedium,
+                            color = HarmainPalette.WhiteHighlight,
+                        )
+                        Text(
+                            subtitle,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = HarmainPalette.MutedLabel,
+                        )
                     }
                 },
             )
@@ -77,7 +93,7 @@ fun InAppCallScreen(
             Modifier
                 .fillMaxSize()
                 .padding(inner)
-                .background(MaterialTheme.colorScheme.background),
+                .background(HarmainPalette.Graphite),
         ) {
             Box(
                 Modifier
@@ -122,14 +138,14 @@ fun InAppCallScreen(
                             Icons.Filled.Call,
                             null,
                             Modifier.size(56.dp),
-                            MaterialTheme.colorScheme.primary,
+                            HarmainPalette.Cyan,
                         )
                     }
                 }
                 if (remoteUid == null && errorMessage.isNullOrBlank()) {
                     CircularProgressIndicator(
                         Modifier.align(Alignment.Center),
-                        MaterialTheme.colorScheme.primary,
+                        HarmainPalette.Cyan,
                     )
                 }
             }
@@ -149,25 +165,26 @@ fun InAppCallScreen(
             ) {
                 FloatingActionButton(
                     onToggleSpeaker,
-                    containerColor = MaterialTheme.colorScheme.surfaceVariant,
+                    containerColor = HarmainPalette.GraphiteCard,
                 ) {
                     Icon(
                         if (speakerOn) Icons.AutoMirrored.Filled.VolumeUp
                         else Icons.AutoMirrored.Filled.VolumeOff,
                         stringResource(R.string.call_cd_speaker),
+                        tint = HarmainPalette.Cyan,
                     )
                 }
                 FloatingActionButton(
                     onHangUp,
                     Modifier.size(64.dp),
                     shape = CircleShape,
-                    containerColor = MaterialTheme.colorScheme.error,
+                    containerColor = HarmainPalette.PinkDeep,
                 ) {
                     Icon(
                         Icons.Filled.CallEnd,
                         stringResource(R.string.call_cd_hang_up),
                         Modifier.size(32.dp),
-                        MaterialTheme.colorScheme.onError,
+                        HarmainPalette.WhiteHighlight,
                     )
                 }
             }

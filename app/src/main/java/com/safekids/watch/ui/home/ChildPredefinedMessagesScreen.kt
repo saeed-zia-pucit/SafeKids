@@ -1,6 +1,7 @@
 package com.safekids.watch.ui.home
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
@@ -10,7 +11,6 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -19,12 +19,15 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.safekids.watch.R
 import com.safekids.watch.data.model.PredefinedChildMessage
+import com.safekids.watch.ui.components.HarmainGradientPillButton
+import com.safekids.watch.ui.components.HarmainWatchRootBackground
 import com.safekids.watch.ui.components.SafeKidsTopBar
-import com.safekids.watch.ui.theme.WatchLikeMinTouch
+import com.safekids.watch.ui.theme.HarmainPalette
 import com.safekids.watch.ui.theme.isCompactWatch
 import com.safekids.watch.ui.theme.watchContentMaxWidth
 
@@ -59,20 +62,23 @@ fun ChildPredefinedMessagesScreen(
         )
     }
 
-    Scaffold(
-        modifier = modifier.fillMaxSize(),
-        topBar = {
-            SafeKidsTopBar(
-                title = stringResource(R.string.child_messages_title),
-                onBack = onBack,
-            )
-        },
-    ) { innerPadding ->
-        BoxWithConstraints(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(innerPadding),
-        ) {
+    Box(modifier.fillMaxSize()) {
+        HarmainWatchRootBackground(Modifier.fillMaxSize())
+        Scaffold(
+            modifier = Modifier.fillMaxSize(),
+            containerColor = Color.Transparent,
+            topBar = {
+                SafeKidsTopBar(
+                    title = stringResource(R.string.child_messages_title),
+                    onBack = onBack,
+                )
+            },
+        ) { innerPadding ->
+            BoxWithConstraints(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(innerPadding),
+            ) {
             val compactWatch = isCompactWatch(maxWidth)
             LazyColumn(
                 modifier = Modifier
@@ -86,37 +92,33 @@ fun ChildPredefinedMessagesScreen(
                     Text(
                         text = stringResource(R.string.child_messages_subtitle),
                         style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        color = HarmainPalette.MutedLabel,
                         modifier = Modifier.padding(bottom = 2.dp),
                     )
                 }
                 items(PredefinedChildMessage.entries.toList(), key = { it.key }) { msg ->
                     val sending = messageState is HomeViewModel.MessageUiState.Sending
-                    Button(
+                    HarmainGradientPillButton(
+                        text = stringResource(msg.labelRes),
+                        gradient = HarmainPalette.tileGradientMessages(),
                         onClick = { onSend(msg.key) },
                         enabled = !sending,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .then(WatchLikeMinTouch),
-                    ) {
-                        Text(
-                            text = stringResource(msg.labelRes),
-                            style = MaterialTheme.typography.labelSmall,
-                            maxLines = 1,
-                        )
-                    }
+                        height = 44.dp,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
                 }
                 if (messageState is HomeViewModel.MessageUiState.Sent) {
                     item {
                         Text(
                             text = stringResource(R.string.predef_msg_sent_ack),
                             style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.primary,
+                            color = HarmainPalette.Cyan,
                             modifier = Modifier.padding(top = 4.dp),
                         )
                     }
                 }
             }
+        }
         }
     }
 }

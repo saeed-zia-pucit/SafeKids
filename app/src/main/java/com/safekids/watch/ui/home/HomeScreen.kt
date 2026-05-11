@@ -1,5 +1,7 @@
 package com.safekids.watch.ui.home
 
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -43,7 +45,9 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -52,9 +56,12 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.safekids.watch.R
+import com.safekids.watch.ui.components.HarmainStatusBar
+import com.safekids.watch.ui.components.HarmainWatchRootBackground
 import com.safekids.watch.data.model.CallSessionFields
 import com.safekids.watch.data.model.ChildSession
 import com.safekids.watch.model.CallInvite
+import com.safekids.watch.ui.theme.HarmainPalette
 import com.safekids.watch.ui.theme.WatchLikeMinTouch
 import com.safekids.watch.ui.theme.isCompactWatch
 import com.safekids.watch.ui.theme.watchContentMaxWidth
@@ -64,8 +71,7 @@ import com.safekids.watch.util.hasLocationPermission
 private data class HomeTile(
     val labelRes: Int,
     val icon: ImageVector,
-    val containerColor: Color,
-    val contentColor: Color,
+    val gradient: Brush,
     val action: HomeTileAction,
     val testTag: String,
 )
@@ -211,72 +217,65 @@ fun HomeScreen(
         )
     }
 
-    val scheme = MaterialTheme.colorScheme
-
     val tiles = listOf(
         HomeTile(
             labelRes = R.string.tile_sos,
             icon = Icons.Filled.Warning,
-            containerColor = scheme.errorContainer,
-            contentColor = scheme.onErrorContainer,
+            gradient = HarmainPalette.tileGradientSos(),
             action = HomeTileAction.Sos,
             testTag = "home_tile_sos",
         ),
         HomeTile(
             labelRes = R.string.tile_share_location,
             icon = Icons.Filled.LocationOn,
-            containerColor = scheme.primaryContainer,
-            contentColor = scheme.onPrimaryContainer,
+            gradient = HarmainPalette.tileGradientLocation(),
             action = HomeTileAction.LocationShare,
             testTag = "home_tile_share_location",
         ),
         HomeTile(
             labelRes = R.string.tile_call_audio,
             icon = Icons.Filled.Call,
-            containerColor = scheme.secondaryContainer,
-            contentColor = scheme.onSecondaryContainer,
+            gradient = HarmainPalette.tileGradientCallAudio(),
             action = HomeTileAction.CallParentAudio,
             testTag = "home_tile_call_audio",
         ),
         HomeTile(
             labelRes = R.string.tile_call_video,
             icon = Icons.Filled.VideoCall,
-            containerColor = scheme.tertiaryContainer,
-            contentColor = scheme.onTertiaryContainer,
+            gradient = HarmainPalette.tileGradientCallVideo(),
             action = HomeTileAction.CallParentVideo,
             testTag = "home_tile_call_video",
         ),
         HomeTile(
             labelRes = R.string.tile_messages_child,
             icon = Icons.AutoMirrored.Filled.Chat,
-            containerColor = scheme.secondaryContainer,
-            contentColor = scheme.onSecondaryContainer,
+            gradient = HarmainPalette.tileGradientMessages(),
             action = HomeTileAction.Messages,
             testTag = "home_tile_messages",
         ),
         HomeTile(
             labelRes = R.string.tile_watch_removed_child,
             icon = Icons.Filled.Watch,
-            containerColor = scheme.tertiaryContainer,
-            contentColor = scheme.onTertiaryContainer,
+            gradient = HarmainPalette.tileGradientWatch(),
             action = HomeTileAction.WatchRemoved,
             testTag = "home_tile_watch_removed",
         ),
         HomeTile(
             labelRes = R.string.tile_logout,
             icon = Icons.Filled.Close,
-            containerColor = scheme.surfaceVariant,
-            contentColor = scheme.onSurfaceVariant,
+            gradient = HarmainPalette.tileGradientNeutral(),
             action = HomeTileAction.Logout,
             testTag = "home_tile_logout",
         ),
     )
 
-    BoxWithConstraints(
-        modifier = modifier
-            .fillMaxSize()
-            .padding(horizontal = 16.dp, vertical = 6.dp),
-    ) {
+    Box(modifier.fillMaxSize()) {
+        HarmainWatchRootBackground(Modifier.fillMaxSize())
+        BoxWithConstraints(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(horizontal = 14.dp, vertical = 6.dp),
+        ) {
         val compactWatch = isCompactWatch(maxWidth)
         val columns = if (compactWatch) 1 else 2
         val tileHeight: Dp = if (compactWatch) 50.dp else 58.dp
@@ -288,33 +287,34 @@ fun HomeScreen(
                 .padding(top = topSafePadding, bottom = 4.dp)
                 .align(Alignment.TopCenter),
         ) {
+            HarmainStatusBar(
+                subtitle = stringResource(R.string.home_child_id_label, session.childId),
+                connected = true,
+                modifier = Modifier.fillMaxWidth(),
+            )
             Text(
                 text = stringResource(R.string.home_title),
-                style = MaterialTheme.typography.labelLarge,
+                style = MaterialTheme.typography.titleMedium,
+                color = HarmainPalette.WhiteHighlight,
                 textAlign = TextAlign.Center,
                 modifier = Modifier.fillMaxWidth(),
             )
-            Text(
-                text = stringResource(R.string.home_child_id_label, session.childId),
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.fillMaxWidth(),
-            )
-            Spacer(modifier = Modifier.height(4.dp))
+            Spacer(modifier = Modifier.height(6.dp))
 
             if (!outboundCallBanner.isNullOrBlank()) {
                 Surface(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(bottom = 6.dp),
-                    shape = RoundedCornerShape(12.dp),
-                    color = scheme.primaryContainer.copy(alpha = 0.45f),
+                    shape = RoundedCornerShape(16.dp),
+                    color = Color.White.copy(alpha = 0.08f),
+                    border = BorderStroke(1.dp, HarmainPalette.GlassEdge),
                 ) {
                     Text(
                         text = outboundCallBanner,
                         style = MaterialTheme.typography.labelSmall,
-                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                        color = HarmainPalette.Cyan,
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp),
                         textAlign = TextAlign.Center,
                     )
                 }
@@ -340,11 +340,10 @@ fun HomeScreen(
                             watchRemovedState !is HomeViewModel.WatchRemovedUiState.Sending
                         HomeTileAction.Logout -> true
                     }
-                    HomeAppIconTile(
+                    HarmainGlossyHomeTile(
                         label = stringResource(tile.labelRes),
                         icon = tile.icon,
-                        containerColor = tile.containerColor,
-                        contentColor = tile.contentColor,
+                        gradient = tile.gradient,
                         enabled = enabled,
                         testTag = tile.testTag,
                         tileHeight = tileHeight,
@@ -401,15 +400,15 @@ fun HomeScreen(
                 }
             }
         }
+        }
     }
 }
 
 @Composable
-private fun HomeAppIconTile(
+private fun HarmainGlossyHomeTile(
     label: String,
     icon: ImageVector,
-    containerColor: Color,
-    contentColor: Color,
+    gradient: Brush,
     enabled: Boolean,
     testTag: String,
     tileHeight: Dp,
@@ -417,6 +416,8 @@ private fun HomeAppIconTile(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val shape = RoundedCornerShape(22.dp)
+    val alphaTile = if (enabled) 1f else 0.55f
     Column(
         modifier = modifier.fillMaxWidth(),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -425,25 +426,32 @@ private fun HomeAppIconTile(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(tileHeight)
-                .clip(RoundedCornerShape(16.dp))
+                .clip(shape)
                 .then(WatchLikeMinTouch)
                 .testTag(testTag)
                 .clickable(enabled = enabled, onClick = onClick),
-            colors = CardDefaults.cardColors(
-                containerColor = if (enabled) containerColor else containerColor.copy(alpha = 0.5f),
-                contentColor = if (enabled) contentColor else contentColor.copy(alpha = 0.7f),
+            shape = shape,
+            colors = CardDefaults.cardColors(containerColor = Color.Transparent),
+            elevation = CardDefaults.cardElevation(
+                defaultElevation = 8.dp,
+                pressedElevation = 4.dp,
+                disabledElevation = 0.dp,
             ),
+            border = BorderStroke(1.dp, Color.White.copy(alpha = 0.14f * alphaTile)),
         ) {
             Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(8.dp),
+                    .graphicsLayer { alpha = alphaTile }
+                    .background(gradient)
+                    .padding(horizontal = 10.dp, vertical = 6.dp),
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(
                     imageVector = icon,
                     contentDescription = label,
-                    modifier = Modifier.size(16.dp),
+                    tint = Color.White.copy(alpha = 0.92f * alphaTile),
+                    modifier = Modifier.size(22.dp),
                 )
             }
         }
@@ -451,6 +459,7 @@ private fun HomeAppIconTile(
         Text(
             text = label,
             style = MaterialTheme.typography.labelSmall,
+            color = HarmainPalette.WhiteHighlight.copy(alpha = alphaTile),
             textAlign = TextAlign.Center,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
@@ -460,7 +469,7 @@ private fun HomeAppIconTile(
             Text(
                 text = subtitle,
                 style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.primary,
+                color = HarmainPalette.Cyan.copy(alpha = alphaTile),
                 textAlign = TextAlign.Center,
                 maxLines = 1,
                 modifier = Modifier.fillMaxWidth(),

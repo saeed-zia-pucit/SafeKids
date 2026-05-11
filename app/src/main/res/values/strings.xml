@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">SafeKids</string>
+    <string name="app_name">Harmain Guardian</string>
 
     <string name="pairing_title">Enter your code</string>
-    <string name="pairing_subtitle">Ask your parent for your SafeKids ID, then enter it here.</string>
+    <string name="pairing_subtitle">Ask your parent for your Harmain ID, then enter it here.</string>
     <string name="pairing_field_label">Child ID</string>
     <string name="pairing_continue">Continue</string>
     <string name="pairing_loading">Checking…</string>
@@ -19,7 +19,7 @@
     <string name="error_network">No connection or the service is busy. Check the internet and try again.</string>
     <string name="error_permission">Access was denied. Check Firestore rules and your project setup.</string>
 
-    <string name="home_title">You are connected</string>
+    <string name="home_title">You are safe</string>
     <string name="home_child_id_label">ID: %1$s</string>
 
     <string name="tile_sos">SOS</string>
@@ -70,8 +70,8 @@
     <string name="action_logout">Log out</string>
 
     <!-- Role select -->
-    <string name="role_select_title">SafeKids</string>
-    <string name="role_select_subtitle">Choose who you are</string>
+    <string name="role_select_title">Harmain Guardian</string>
+    <string name="role_select_subtitle">For your journey — choose who you are</string>
     <string name="role_child">Child</string>
     <string name="role_parent">Parent</string>
 
