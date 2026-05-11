@@ -23,6 +23,10 @@ android {
             localProps.load(it)
         }
         manifestPlaceholders["MAPS_API_KEY"] = localProps.getProperty("MAPS_API_KEY") ?: ""
+        val agoraAppId = localProps.getProperty("AGORA_APP_ID") ?: ""
+        val agoraToken = localProps.getProperty("AGORA_TOKEN") ?: ""
+        buildConfigField("String", "AGORA_APP_ID", "\"$agoraAppId\"")
+        buildConfigField("String", "AGORA_TOKEN", "\"$agoraToken\"")
     }
 
     buildTypes {
@@ -43,6 +47,7 @@ android {
     }
     buildFeatures {
         compose = true
+        buildConfig = true
     }
 }
 
@@ -73,7 +78,7 @@ dependencies {
     implementation("androidx.datastore:datastore-preferences:1.1.1")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-play-services:1.9.0")
-    implementation("io.github.webrtc-sdk:android:125.6422.06")
+    implementation("io.agora.rtc:full-sdk:4.5.2")
     debugImplementation("androidx.compose.ui:ui-tooling")
     debugImplementation("androidx.compose.ui:ui-test-manifest")
     androidTestImplementation("androidx.compose.ui:ui-test-junit4")

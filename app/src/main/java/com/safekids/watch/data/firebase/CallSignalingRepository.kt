@@ -1,13 +1,10 @@
 package com.safekids.watch.data.firebase
 
-import com.google.firebase.firestore.DocumentChange
 import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
-import com.google.firebase.firestore.ListenerRegistration
 import com.safekids.watch.data.model.CallInviteFields
 import com.safekids.watch.data.model.CallSessionFields
 import com.safekids.watch.data.model.FirestorePaths
-import com.safekids.watch.data.model.IceCandidateFields
 import com.safekids.watch.data.model.WatchCallRequestFields
 import com.safekids.watch.model.CallInvite
 import com.safekids.watch.model.WatchCallRequest
@@ -15,11 +12,7 @@ import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.tasks.await
-import org.webrtc.IceCandidate
 import java.util.UUID
-
-private const val COL_ICE_FROM_CALLER = "ice_from_caller"
-private const val COL_ICE_FROM_CALLEE = "ice_from_callee"
 
 class CallSignalingRepository(
     private val firestore: FirebaseFirestore = FirebaseFirestore.getInstance(),
@@ -78,14 +71,6 @@ class CallSignalingRepository(
         )
     }
 
-    suspend fun setAnswerSdp(parentId: String, callId: String, sdp: String) {
-        callRef(parentId, callId).update(CallSessionFields.ANSWER_SDP, sdp).await()
-    }
-
-    suspend fun setOfferSdp(parentId: String, callId: String, sdp: String) {
-        callRef(parentId, callId).update(CallSessionFields.OFFER_SDP, sdp).await()
-    }
-
     suspend fun markEnded(parentId: String, callId: String) {
         callRef(parentId, callId).update(CallSessionFields.STATE, CallSessionFields.STATE_ENDED).await()
     }
@@ -96,25 +81,6 @@ class CallSignalingRepository(
 
     suspend fun clearWatchCallRequest(parentId: String) {
         watchCallRequestRef(parentId).delete().await()
-    }
-
-    suspend fun addIceCandidate(
-        parentId: String,
-        callId: String,
-        fromCaller: Boolean,
-        candidate: IceCandidate,
-    ) {
-        val coll = if (fromCaller) COL_ICE_FROM_CALLER else COL_ICE_FROM_CALLEE
-        val map = hashMapOf<String, Any>(
-            IceCandidateFields.SDP to candidate.sdp,
-            IceCandidateFields.SDP_M_LINE_INDEX to candidate.sdpMLineIndex,
-        )
-        candidate.sdpMid?.let { map[IceCandidateFields.SDP_MID] = it }
-        callRef(parentId, callId)
-            .collection(coll)
-            .document(UUID.randomUUID().toString())
-            .set(map)
-            .await()
     }
 
     fun listenInvite(childId: String): Flow<CallInvite?> = callbackFlow {
@@ -131,28 +97,6 @@ class CallSignalingRepository(
                 if (parentId.isBlank() || callId.isBlank()) null
                 else CallInvite(parentId, callId, type, clientMs),
             )
-        }
-        awaitClose { reg.remove() }
-    }
-
-    fun listenOfferSdp(parentId: String, callId: String): Flow<String?> = callbackFlow {
-        val reg = callRef(parentId, callId).addSnapshotListener { snap, e ->
-            if (e != null || snap == null || !snap.exists()) {
-                trySend(null)
-                return@addSnapshotListener
-            }
-            trySend(snap.getString(CallSessionFields.OFFER_SDP)?.takeIf { it.isNotBlank() })
-        }
-        awaitClose { reg.remove() }
-    }
-
-    fun listenAnswerSdp(parentId: String, callId: String): Flow<String?> = callbackFlow {
-        val reg = callRef(parentId, callId).addSnapshotListener { snap, e ->
-            if (e != null || snap == null || !snap.exists()) {
-                trySend(null)
-                return@addSnapshotListener
-            }
-            trySend(snap.getString(CallSessionFields.ANSWER_SDP)?.takeIf { it.isNotBlank() })
         }
         awaitClose { reg.remove() }
     }
@@ -188,27 +132,5 @@ class CallSignalingRepository(
             )
         }
         awaitClose { reg.remove() }
-    }
-
-    fun attachRemoteIceListener(
-        parentId: String,
-        callId: String,
-        calleeSide: Boolean,
-        onCandidate: (IceCandidate) -> Unit,
-    ): ListenerRegistration {
-        val coll = if (calleeSide) COL_ICE_FROM_CALLER else COL_ICE_FROM_CALLEE
-        return callRef(parentId, callId)
-            .collection(coll)
-            .addSnapshotListener { snap, e ->
-                if (e != null || snap == null) return@addSnapshotListener
-                for (dc in snap.documentChanges) {
-                    if (dc.type != DocumentChange.Type.ADDED) continue
-                    val d = dc.document
-                    val sdp = d.getString(IceCandidateFields.SDP) ?: continue
-                    val mid = d.getString(IceCandidateFields.SDP_MID)
-                    val idx = d.getLong(IceCandidateFields.SDP_M_LINE_INDEX)?.toInt() ?: 0
-                    onCandidate(IceCandidate(mid, idx, sdp))
-                }
-            }
     }
 }

@@ -1,5 +1,6 @@
 package com.safekids.watch.ui.call
 
+import android.view.SurfaceView
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -38,10 +39,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import com.safekids.watch.R
-import org.webrtc.EglBase
-import org.webrtc.RendererCommon
-import org.webrtc.SurfaceViewRenderer
-import org.webrtc.VideoTrack
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -49,17 +46,19 @@ fun InAppCallScreen(
     title: String,
     subtitle: String,
     isVideoCall: Boolean,
-    eglBase: EglBase,
-    remoteVideoTrack: VideoTrack?,
-    localVideoTrack: VideoTrack?,
+    remoteUid: Int?,
+    agoraBindEpoch: Any? = null,
     speakerOn: Boolean,
     errorMessage: String?,
+    bindLocalPreview: (SurfaceView?) -> Unit,
+    bindRemoteVideo: (SurfaceView?) -> Unit,
     onToggleSpeaker: () -> Unit,
     onHangUp: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    @Suppress("UNUSED_VARIABLE")
+    val _agoraBindEpoch = agoraBindEpoch
     BackHandler { onHangUp() }
-    val ctx = eglBase.eglBaseContext
     Scaffold(
         modifier = modifier.fillMaxSize(),
         containerColor = MaterialTheme.colorScheme.background,
@@ -86,9 +85,36 @@ fun InAppCallScreen(
                     .fillMaxWidth(),
             ) {
                 if (isVideoCall) {
-                    RemoteVideo(eglCtx = ctx, track = remoteVideoTrack, Modifier.fillMaxSize())
-                    if (localVideoTrack != null) {
-                        LocalPip(ctx, localVideoTrack, Modifier.align(Alignment.TopEnd).padding(12.dp))
+                    val context = LocalContext.current
+                    val remoteView = remember {
+                        SurfaceView(context).apply { setZOrderMediaOverlay(false) }
+                    }
+                    AndroidView(
+                        factory = { remoteView },
+                        update = { bindRemoteVideo(it) },
+                        modifier = Modifier.fillMaxSize(),
+                    )
+                    Card(
+                        modifier = Modifier
+                            .align(Alignment.TopEnd)
+                            .padding(12.dp)
+                            .size(92.dp, 118.dp),
+                        elevation = CardDefaults.cardElevation(defaultElevation = 8.dp),
+                    ) {
+                        val localView = remember {
+                            SurfaceView(context).apply { setZOrderMediaOverlay(true) }
+                        }
+                        AndroidView(
+                            factory = { localView },
+                            update = { bindLocalPreview(it) },
+                            modifier = Modifier.fillMaxSize(),
+                        )
+                    }
+                    DisposableEffect(Unit) {
+                        onDispose {
+                            bindLocalPreview(null)
+                            bindRemoteVideo(null)
+                        }
                     }
                 } else {
                     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
@@ -100,7 +126,7 @@ fun InAppCallScreen(
                         )
                     }
                 }
-                if (remoteVideoTrack == null && errorMessage.isNullOrBlank()) {
+                if (remoteUid == null && errorMessage.isNullOrBlank()) {
                     CircularProgressIndicator(
                         Modifier.align(Alignment.Center),
                         MaterialTheme.colorScheme.primary,
@@ -146,66 +172,5 @@ fun InAppCallScreen(
                 }
             }
         }
-    }
-}
-
-@Composable
-private fun RemoteVideo(
-    eglCtx: EglBase.Context,
-    track: VideoTrack?,
-    modifier: Modifier = Modifier,
-) {
-    val context = LocalContext.current
-    val view = remember(eglCtx) {
-        SurfaceViewRenderer(context).apply {
-            init(eglCtx, null)
-            setScalingType(RendererCommon.ScalingType.SCALE_ASPECT_FIT)
-            setEnableHardwareScaler(true)
-        }
-    }
-    DisposableEffect(track, view) {
-        val t = track
-        if (t != null) t.addSink(view)
-        onDispose { if (t != null) t.removeSink(view) }
-    }
-    DisposableEffect(Unit) {
-        onDispose {
-            try {
-                view.release()
-            } catch (_: Exception) {
-            }
-        }
-    }
-    AndroidView({ view }, modifier)
-}
-
-@Composable
-private fun LocalPip(eglCtx: EglBase.Context, track: VideoTrack, modifier: Modifier = Modifier) {
-    val context = LocalContext.current
-    val view = remember(eglCtx) {
-        SurfaceViewRenderer(context).apply {
-            init(eglCtx, null)
-            setMirror(true)
-            setScalingType(RendererCommon.ScalingType.SCALE_ASPECT_FILL)
-            setEnableHardwareScaler(true)
-        }
-    }
-    DisposableEffect(track, view) {
-        track.addSink(view)
-        onDispose { track.removeSink(view) }
-    }
-    DisposableEffect(Unit) {
-        onDispose {
-            try {
-                view.release()
-            } catch (_: Exception) {
-            }
-        }
-    }
-    Card(
-        modifier.size(92.dp, 118.dp),
-        elevation = CardDefaults.cardElevation(defaultElevation = 8.dp),
-    ) {
-        AndroidView({ view }, Modifier.fillMaxSize())
     }
 }
